@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Trang chủ{% endblock %} · Bookshop</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  {# CSS riêng của module (nếu thật sự cần) #}
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{#
+  =====================================================================
+  BASE.HTML - KHUNG GIAO DIỆN CHUNG (chỉ nhóm trưởng sửa)
+
+  CÁCH DÙNG TRONG TEMPLATE CỦA MODULE (vd: templates/categories/list.html):
+
+    {% extends "base.html" %}
+    {% set active_menu = "categories" %}      <- để tab menu được gạch chân
+    {% block title %}Thể loại{% endblock %}
+    {% block page_title %}Danh sách thể loại{% endblock %}
+    {% block page_subtitle %}Quản lý thông tin thể loại{% endblock %}
+    {% block page_actions %}
+      <a class="btn btn--primary" href="/categories/add">+ Thêm thể loại</a>
+    {% endblock %}
+    {% block content %} ...bảng / form... {% endblock %}
+
+  CÁC BLOCK CÓ SẴN:
+    title, extra_css, page_head, page_title, page_subtitle, page_actions,
+    content, back_button, extra_js
+
+  active_menu hợp lệ: books | authors | categories | suppliers |
+                      publishers | imports | exports | inventory
+  Muốn nút "Quay lại" về trang cụ thể: {% set back_url = "/categories/" %}
+  =====================================================================
+#}
+
+{# Danh sách menu: (khóa, tên hiển thị, đường dẫn). Đổi đường dẫn thì báo nhóm trưởng. #}
+{% set nav_items = [
+  ("books",      "Sách",          "/books/"),
+  ("authors",    "Tác giả",       "/authors/"),
+  ("categories", "Thể loại",      "/categories/"),
+  ("suppliers",  "Nhà cung cấp",  "/suppliers/"),
+  ("publishers", "Nhà sản xuất",  "/publishers/"),
+  ("imports",    "Phiếu Nhập",    "/imports/"),
+  ("exports",    "Phiếu Xuất",    "/exports/"),
+  ("inventory",  "Tồn kho",       "/warehouses/inventory")
+] %}
+
+<div class="app-shell">
+
+  <!-- ===== HEADER ===== -->
+  <header class="topbar">
+    <div class="topbar__row">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" fill="none" stroke="#2a56a5" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 14 16 4l12 10v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V14Z" fill="#eaf0fb"/>
+          <path d="M10 15h12M10 19h12M10 23h8"/>
+        </svg>
+        <span>Bookshop</span>
+      </a>
+
+      <form class="search" action="/books/" method="get" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Tìm kiếm sách..." aria-label="Tìm kiếm sách">
+      </form>
+
+      <div class="user">
+        <span class="user__avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>
+        </span>
+        <span class="user__name">{{ session.get('username', 'Admin') }}</span>
+      </div>
+
+      <button class="menu-toggle" type="button" id="menuToggle" aria-label="Mở menu" aria-expanded="false" aria-controls="userMenu">
+        <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 7h26M3 16h26M3 25h26"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="nav" aria-label="Menu chức năng">
+      {% for key, label, url in nav_items %}
+        <a href="{{ url }}" class="{{ 'is-active' if active_menu == key }}"
+           {% if active_menu == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+
+    <div class="dropdown" id="userMenu">
+      <a href="/">Trang chủ</a>
+      <a href="#">Đăng xuất</a>  {# TODO: nhóm trưởng gắn route đăng xuất nếu có #}
+    </div>
+  </header>
+
+  <!-- ===== NỘI DUNG ===== -->
+  <main class="app-main">
+
+    {# Thông báo thành công / lỗi: trong Flask dùng flash("Đã thêm thể loại", "success") hoặc flash("Tên không được để trống", "error") #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-area" role="status">
+          {% for category, message in messages %}
+            <div class="alert alert--{{ 'error' if category in ('error', 'danger') else category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block page_head %}
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+        <p class="page-subtitle">{% block page_subtitle %}{% endblock %}</p>
+      </div>
+      <div class="flex gap-8">{% block page_actions %}{% endblock %}</div>
+    </div>
+    {% endblock %}
+
+    {% block content %}{% endblock %}
+
+    {% block back_button %}
+    <div class="page-footer-actions">
+      <a class="btn btn--outline" href="{{ back_url|default('javascript:history.back()') }}">← Quay lại</a>
+    </div>
+    {% endblock %}
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <span>© 2026 Book Shop Management</span>
+    <span>Hệ thống quản lý nhà sách</span>
+    <span><a href="#">Hỗ trợ</a> · <a href="#">Chính sách bảo mật</a></span>
+  </footer>
+</div>
+
+<script>
+  // Mở / đóng menu người dùng (nút ba gạch)
+  (function () {
+    var btn = document.getElementById('menuToggle');
+    var menu = document.getElementById('userMenu');
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = menu.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open);
+    });
+    document.addEventListener('click', function () {
+      menu.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+    });
+  })();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

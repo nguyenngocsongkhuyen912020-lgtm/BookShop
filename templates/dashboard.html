@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set active_menu = "" %}   {# Trang chủ: không tab nào được chọn #}
+
+{% block title %}Tổng quan{% endblock %}
+{% block page_title %}Tổng quan{% endblock %}
+{% block page_subtitle %}Số liệu nhanh và lối tắt đến các chức năng của Bookshop{% endblock %}
+
+{#
+  BIẾN TRUYỀN TỪ app.py (không có thì hiển thị 0 / bảng trống, không báo lỗi):
+    stats = {"books": 120, "authors": 45, "categories": 12, "stock": 3580}
+    recent_receipts = [
+      {"code": "PN001", "type": "import", "date": "02/12/2026", "warehouse": "Kho chính", "partner": "NCC A"},
+      ...
+    ]   # type: "import" (phiếu nhập) hoặc "export" (phiếu xuất)
+#}
+
+{% block content %}
+  {% set s = stats|default({}) %}
+
+  <section class="stat-grid" aria-label="Số liệu nhanh">
+    <div class="stat"><div class="stat__label">Đầu sách</div><div class="stat__value">{{ s.get('books', 0) }}</div></div>
+    <div class="stat"><div class="stat__label">Tác giả</div><div class="stat__value">{{ s.get('authors', 0) }}</div></div>
+    <div class="stat"><div class="stat__label">Thể loại</div><div class="stat__value">{{ s.get('categories', 0) }}</div></div>
+    <div class="stat"><div class="stat__label">Tổng tồn kho</div><div class="stat__value">{{ s.get('stock', 0) }}</div></div>
+  </section>
+
+
+  <h2 class="section-title">Phiếu gần đây</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã phiếu</th>
+          <th>Loại</th>
+          <th>Ngày</th>
+          <th>Kho</th>
+          <th>Đối tác / Lý do</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recent_receipts|default([]) %}
+        <tr>
+          <td>{{ r.code }}</td>
+          <td>{{ "Phiếu nhập" if r.type == "import" else "Phiếu xuất" }}</td>
+          <td>{{ r.date }}</td>
+          <td>{{ r.warehouse }}</td>
+          <td>{{ r.partner }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-state">Chưa có phiếu nhập hoặc phiếu xuất nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
+
+{# Trang chủ không cần nút Quay lại #}
+{% block back_button %}{% endblock %}

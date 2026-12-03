@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% set active_menu = "books" %}
+
+{% block title %}Thêm sách{% endblock %}
+{% block page_title %}Thêm sách mới{% endblock %}
+{% block page_subtitle %}Nhập thông tin cuốn sách cần thêm vào hệ thống{% endblock %}
+
+{#
+  BIẾN TRUYỀN TỪ modules/books.py:
+    form       = dữ liệu người dùng vừa nhập (giữ lại khi báo lỗi)
+    loi        = câu báo lỗi (hoặc None)
+    sach_da_co = True nếu sách đã tồn tại
+    authors    = list dict: matacgia, tentacgia
+    categories = list dict: matheloai, tentheloai
+    publishers = list dict: manxb, tennxb
+#}
+
+{% block content %}
+  <style>
+    .book-form { max-width: 560px; }
+    .book-form .field { margin-bottom: 16px; }
+    .book-form label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .book-form input, .book-form select {
+      width: 100%; padding: 10px 12px; font-size: 15px;
+      border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;
+    }
+    .book-form .error-box {
+      background: #fde8e8; color: #b42318; padding: 10px 14px;
+      border-radius: 8px; margin-bottom: 16px;
+    }
+    .book-form .actions { display: flex; gap: 8px; margin-top: 8px; }
+  </style>
+
+  <form class="book-form" method="post" action="/books/add">
+    {% if loi %}
+      <div class="error-box">
+        {{ loi }}
+        {% if sach_da_co %}
+          Bạn có muốn chuyển qua mục nhập sách trong tồn kho không?
+          <a href="/imports/">Có</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="field">
+      <label for="tensach">Tên sách</label>
+      <input type="text" id="tensach" name="tensach" maxlength="200"
+             value="{{ form.get('tensach', '') }}" required>
+    </div>
+
+    <div class="field">
+      <label for="matacgia">Tác giả</label>
+      <select id="matacgia" name="matacgia" required>
+        <option value="">-- Chọn tác giả --</option>
+        {% for a in authors %}
+          <option value="{{ a.matacgia }}"
+            {% if form.get('matacgia') == a.matacgia|string %}selected{% endif %}>
+            {{ a.tentacgia }}
+          </option>
+        {% endfor %}
+      </select>
+      <small>Không thấy tác giả? <a href="/authors/add">+ Thêm tác giả mới</a></small>
+    </div>
+
+    <div class="field">
+      <label for="matheloai">Thể loại</label>
+      <select id="matheloai" name="matheloai" required>
+        <option value="">-- Chọn thể loại --</option>
+        {% for c in categories %}
+          <option value="{{ c.matheloai }}"
+            {% if form.get('matheloai') == c.matheloai|string %}selected{% endif %}>
+            {{ c.tentheloai }}
+          </option>
+        {% endfor %}
+      </select>
+      <small>Không thấy thể loại? <a href="/categories/add">+ Thêm thể loại mới</a></small>
+    </div>
+
+    <div class="field">
+      <label for="manxb">Nhà xuất bản</label>
+      <select id="manxb" name="manxb" required>
+        <option value="">-- Chọn nhà xuất bản --</option>
+        {% for p in publishers %}
+          <option value="{{ p.manxb }}"
+            {% if form.get('manxb') == p.manxb|string %}selected{% endif %}>
+            {{ p.tennxb }}
+          </option>
+        {% endfor %}
+      </select>
+      <small>Không thấy nhà xuất bản? <a href="/publishers/add">+ Thêm nhà xuất bản mới</a></small>
+    </div>
+
+    <div class="field">
+      <label for="giaban">Giá bán (đ)</label>
+      <input type="number" id="giaban" name="giaban" min="1" step="1"
+             value="{{ form.get('giaban', '') }}" required>
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn--primary">Lưu sách</button>
+      <a class="btn" href="/books/">Hủy</a>
+    </div>
+  </form>
+{% endblock %}

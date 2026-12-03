@@ -1,0 +1,120 @@
+-- 1. TacGia
+CREATE TABLE TacGia (
+    MaTacGia INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    TenTacGia VARCHAR(200) NOT NULL,
+    TrangThai BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- 2. TheLoai
+CREATE TABLE TheLoai (
+    MaTheLoai INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    TenTheLoai VARCHAR(200) NOT NULL,
+    TrangThai BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- 3. NhaXuatBan
+CREATE TABLE NhaXuatBan (
+    MaNXB INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    TenNXB VARCHAR(200) NOT NULL UNIQUE,
+    DiaChi VARCHAR(200),
+    SoDienThoai VARCHAR(15),
+    TrangThai BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- 4. NhaCungCap
+CREATE TABLE NhaCungCap (
+    MaNCC INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    TenNCC VARCHAR(200) NOT NULL,
+    SoDienThoai VARCHAR(15),
+    Email VARCHAR(100),
+    DiaChi VARCHAR(200),
+    TrangThai BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- 5. Sach (đã bỏ MaNCC và GiaNhap)
+CREATE TABLE Sach (
+    MaSach INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    TenSach VARCHAR(200) NOT NULL,
+    MaTacGia INTEGER NOT NULL,
+    MaTheLoai INTEGER NOT NULL,
+    MaNXB INTEGER NOT NULL,
+    GiaBan NUMERIC(18,2) NOT NULL CHECK (GiaBan > 0),
+    TrangThai BOOLEAN NOT NULL DEFAULT TRUE,
+    CONSTRAINT FK_Sach_TacGia
+        FOREIGN KEY (MaTacGia) REFERENCES TacGia(MaTacGia),
+    CONSTRAINT FK_Sach_TheLoai
+        FOREIGN KEY (MaTheLoai) REFERENCES TheLoai(MaTheLoai),
+    CONSTRAINT FK_Sach_NhaXuatBan
+        FOREIGN KEY (MaNXB) REFERENCES NhaXuatBan(MaNXB)
+);
+
+-- 6. Kho
+CREATE TABLE Kho (
+    MaKho INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    TenKho VARCHAR(200) NOT NULL,
+    DiaChi VARCHAR(200) NOT NULL,
+    TrangThai BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- 7. ChiTietKho (quan hệ N:N giữa Sach và Kho)
+CREATE TABLE ChiTietKho (
+    MaKho INTEGER NOT NULL,
+    MaSach INTEGER NOT NULL,
+    SoLuongTon INTEGER NOT NULL DEFAULT 0 CHECK (SoLuongTon >= 0),
+    CONSTRAINT PK_ChiTietKho
+        PRIMARY KEY (MaKho, MaSach),
+    CONSTRAINT FK_ChiTietKho_Kho
+        FOREIGN KEY (MaKho) REFERENCES Kho(MaKho),
+    CONSTRAINT FK_ChiTietKho_Sach
+        FOREIGN KEY (MaSach) REFERENCES Sach(MaSach)
+);
+
+-- 8. PhieuNhap (đã thêm MaKho)
+CREATE TABLE PhieuNhap (
+    MaPhieuNhap INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    NgayNhap TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    MaNCC INTEGER NOT NULL,
+    MaKho INTEGER NOT NULL,
+    CONSTRAINT FK_PhieuNhap_NhaCungCap
+        FOREIGN KEY (MaNCC) REFERENCES NhaCungCap(MaNCC),
+    CONSTRAINT FK_PhieuNhap_Kho
+        FOREIGN KEY (MaKho) REFERENCES Kho(MaKho)
+);
+
+-- 9. CTPhieuNhap
+CREATE TABLE CTPhieuNhap (
+    MaPhieuNhap INTEGER NOT NULL,
+    MaSach INTEGER NOT NULL,
+    SoLuong INTEGER NOT NULL CHECK (SoLuong > 0),
+    DonGiaNhap NUMERIC(18,2) NOT NULL CHECK (DonGiaNhap > 0),
+    CONSTRAINT PK_CTPhieuNhap
+        PRIMARY KEY (MaPhieuNhap, MaSach),
+    CONSTRAINT FK_CTPhieuNhap_PhieuNhap
+        FOREIGN KEY (MaPhieuNhap) REFERENCES PhieuNhap(MaPhieuNhap),
+    CONSTRAINT FK_CTPhieuNhap_Sach
+        FOREIGN KEY (MaSach) REFERENCES Sach(MaSach)
+);
+
+-- 10. PhieuXuat (đã thêm MaKho)
+CREATE TABLE PhieuXuat (
+    MaPhieuXuat INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    NgayXuat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    LyDo VARCHAR(255),
+    MaKho INTEGER NOT NULL,
+    CONSTRAINT FK_PhieuXuat_Kho
+        FOREIGN KEY (MaKho) REFERENCES Kho(MaKho)
+);
+
+-- 11. CTPhieuXuat
+CREATE TABLE CTPhieuXuat (
+    MaPhieuXuat INTEGER NOT NULL,
+    MaSach INTEGER NOT NULL,
+    SoLuong INTEGER NOT NULL CHECK (SoLuong > 0),
+    DonGiaXuat NUMERIC(18,2) NOT NULL CHECK (DonGiaXuat > 0),
+    CONSTRAINT PK_CTPhieuXuat
+        PRIMARY KEY (MaPhieuXuat, MaSach),
+    CONSTRAINT FK_CTPhieuXuat_PhieuXuat
+        FOREIGN KEY (MaPhieuXuat) REFERENCES PhieuXuat(MaPhieuXuat),
+    CONSTRAINT FK_CTPhieuXuat_Sach
+        FOREIGN KEY (MaSach) REFERENCES Sach(MaSach)
+);

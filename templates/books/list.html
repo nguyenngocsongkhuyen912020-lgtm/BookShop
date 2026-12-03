@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set active_menu = "books" %}
+
+{% block title %}Sách{% endblock %}
+{% block page_title %}Danh sách sách{% endblock %}
+{% block page_subtitle %}Quản lý thông tin sách trong hệ thống Bookshop{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary" href="/books/add">+ Thêm sách</a>
+{% endblock %}
+
+{#
+  BIẾN TRUYỀN TỪ modules/books.py:
+    books = list các dict, mỗi dict có key CHỮ THƯỜNG (theo PostgreSQL):
+      masach, tensach, tentacgia, tentheloai, tennxb, giaban, trangthai
+    trangthai: True = đang bán, False = ngừng bán
+#}
+
+{% block content %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã sách</th>
+          <th>Tên sách</th>
+          <th>Tác giả</th>
+          <th>Thể loại</th>
+          <th>Nhà xuất bản</th>
+          <th class="col-num">Giá bán</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in books %}
+        <tr>
+          <td>{{ b.masach }}</td>
+          <td>{{ b.tensach }}</td>
+          <td>{{ b.tentacgia }}</td>
+          <td>{{ b.tentheloai }}</td>
+          <td>{{ b.tennxb }}</td>
+          <td class="col-num">{{ "{:,.0f}".format(b.giaban).replace(",", ".") }} đ</td>
+          <td>
+            {% if b.trangthai %}
+              <span class="badge badge--active">Đang bán</span>
+            {% else %}
+              <span class="badge badge--inactive">Ngừng bán</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="flex gap-8">
+              <a class="btn btn--sm btn--edit" href="/books/edit/{{ b.masach }}">Sửa</a>
+              {# TODO: Xóa nên gửi POST và hỏi xác nhận trước khi xóa #}
+              <a class="btn btn--sm btn--delete" href="/books/delete/{{ b.masach }}"
+                 onclick="return confirm('Bạn có chắc muốn xóa sách này?');">Xóa</a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty-state">Chưa có sách nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

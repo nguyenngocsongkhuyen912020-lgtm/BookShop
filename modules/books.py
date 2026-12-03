@@ -61,7 +61,11 @@ def _doc_form(form):
 def list_page():
     books = query_all("""
         SELECT s.MaSach, s.TenSach, tg.TenTacGia, tl.TenTheLoai,
-               nxb.TenNXB, s.GiaBan, s.TrangThai
+               nxb.TenNXB, s.GiaBan, s.TrangThai,
+               (EXISTS (SELECT 1 FROM CTPhieuNhap x WHERE x.MaSach = s.MaSach)
+                OR EXISTS (SELECT 1 FROM CTPhieuXuat x WHERE x.MaSach = s.MaSach)
+                OR EXISTS (SELECT 1 FROM ChiTietKho x WHERE x.MaSach = s.MaSach)
+               ) AS DangDung
         FROM Sach s
         JOIN TacGia tg ON s.MaTacGia = tg.MaTacGia
         JOIN TheLoai tl ON s.MaTheLoai = tl.MaTheLoai
@@ -147,3 +151,27 @@ def edit_page(masach):
                            form_action=url_for("books.edit_page", masach=masach),
                            form=form, loi=loi, sach_da_co=False,
                            **_lay_danh_muc(sach["matacgia"], sach["matheloai"], sach["manxb"]))
+
+
+
+
+@books_bp.route("/delete/<int:masach>", methods=["POST"])
+def delete_page(masach):
+    sach = query_one("SELECT MaSach FROM Sach WHERE MaSach = %s", (masach,))
+    if sach is None:
+        abort(404)
+
+    dang_dung = query_one(
+        """SELECT 1 AS x WHERE EXISTS (SELECT 1 FROM CTPhieuNhap WHERE MaSach = %s)
+              OR EXISTS (SELECT 1 FROM CTPhieuXuat WHERE MaSach = %s)
+              OR EXISTS (SELECT 1 FROM ChiTietKho WHERE MaSach = %s)""",
+        (masach, masach, masach))
+
+    if dang_dung:
+        # TH1: đã được tham chiếu -> chuyển sang ngừng bán
+        execute("UPDATE Sach SET TrangThai = FALSE WHERE MaSach = %s", (masach,))
+    else:
+        # TH2: chưa được tham chiếu -> xóa hẳn
+        execute("DELETE FROM Sach WHERE MaSach = %s", (masach,))
+
+    return redirect(url_for("books.list_page"))

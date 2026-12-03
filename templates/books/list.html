@@ -12,8 +12,9 @@
 {#
   BIẾN TRUYỀN TỪ modules/books.py:
     books = list các dict, mỗi dict có key CHỮ THƯỜNG (theo PostgreSQL):
-      masach, tensach, tentacgia, tentheloai, tennxb, giaban, trangthai
+      masach, tensach, tentacgia, tentheloai, tennxb, giaban, trangthai, dangdung
     trangthai: True = đang bán, False = ngừng bán
+    dangdung : True = sách đã có trong phiếu nhập/xuất/kho (xóa sẽ chuyển sang ngừng bán)
 #}
 
 {% block content %}
@@ -50,9 +51,15 @@
           <td>
             <div class="flex gap-8">
               <a class="btn btn--sm btn--edit" href="/books/edit/{{ b.masach }}">Sửa</a>
-              {# TODO: Xóa nên gửi POST và hỏi xác nhận trước khi xóa #}
-              <a class="btn btn--sm btn--delete" href="/books/delete/{{ b.masach }}"
-                 onclick="return confirm('Bạn có chắc muốn xóa sách này?');">Xóa</a>
+              {% if b.dangdung %}
+                {% set msg = 'Sách "' ~ b.tensach ~ '" đã được sử dụng trong phiếu nhập/xuất hoặc kho nên sẽ chuyển sang trạng thái Ngừng bán. Tiếp tục?' %}
+              {% else %}
+                {% set msg = 'Có muốn xóa sách "' ~ b.tensach ~ '" không?' %}
+              {% endif %}
+              <form method="post" action="/books/delete/{{ b.masach }}"
+                    onsubmit='return confirm({{ msg|tojson }});'>
+                <button type="submit" class="btn btn--sm btn--delete">Xóa</button>
+              </form>
             </div>
           </td>
         </tr>

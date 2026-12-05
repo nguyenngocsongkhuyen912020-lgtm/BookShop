@@ -1,0 +1,867 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if action == "add" %}Thêm nhà cung cấp{% else %}Cập nhật nhà cung cấp{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese");
+
+    body:has(.supplier-form-page) {
+        background: #eef1f7;
+        overflow-x: hidden;
+    }
+
+    .supplier-form-page {
+        --sup-ink: #1f2a44;
+        --sup-muted: #6b7690;
+        --sup-line: #e6eaf2;
+        --sup-accent: #2b4ca0;
+        --sup-accent-dark: #213c80;
+        --sup-head-bg: #e4ebf8;
+        --sup-head-text: #2a3b63;
+        --sup-hover: #f6f8fc;
+
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0 clamp(12px, 2vw, 28px) 2rem;
+
+        background: #fff;
+        color: var(--sup-ink);
+
+        font-family: "Inter", system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+
+        overflow-x: hidden;
+    }
+
+    .supplier-form-page *,
+    .supplier-form-page *::before,
+    .supplier-form-page *::after {
+        box-sizing: border-box;
+    }
+
+    .supplier-form-page.container-fluid {
+        padding-top: 0.25rem !important;
+        margin-top: -1.5rem !important;
+    }
+
+    /* =========================================
+       1. TIÊU ĐỀ
+    ========================================= */
+
+    .supplier-form-page .mb-4 {
+        margin-bottom: 0.6rem !important;
+    }
+
+    .supplier-form-page h3 {
+        margin: 0 0 0.1rem;
+        color: var(--sup-ink);
+        font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+    }
+
+    /* =========================================
+       2. THÔNG BÁO
+    ========================================= */
+
+    .supplier-form-page .alert {
+        margin: 0 0 1rem;
+        padding: 0.8rem 1rem;
+        font-size: 0.92rem;
+        border: 0;
+        border-left: 4px solid currentColor;
+        border-radius: 8px;
+    }
+
+    .supplier-form-page .alert-success {
+        background: #e4f5ea;
+        color: #1f5c3a;
+    }
+
+    .supplier-form-page .alert-danger {
+        background: #fdeaea;
+        color: #9b2c20;
+    }
+
+    .supplier-form-page .alert-warning {
+        background: #fdf3dc;
+        color: #7a5a12;
+    }
+
+    .supplier-form-page .alert-info {
+        background: var(--sup-head-bg);
+        color: var(--sup-head-text);
+    }
+
+    /* =========================================
+       3. KHUNG FORM
+    ========================================= */
+
+    .supplier-form-page .supplier-card {
+        width: 100%;
+        max-width: 760px;
+        margin: 1.1rem auto 0;
+
+        background: #fff;
+        border: 1px solid var(--sup-line);
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(30, 42, 74, 0.05);
+
+        overflow: hidden;
+    }
+
+    .supplier-form-page .supplier-card__header {
+        padding: 0.9rem 1.5rem;
+        background: var(--sup-head-bg);
+        border-bottom: 1px solid #e1e8f5;
+    }
+
+    .supplier-form-page .supplier-card__header h5 {
+        margin: 0;
+        color: var(--sup-head-text);
+        font-size: 0.92rem;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .supplier-form-page .supplier-card__body {
+        padding: 1.5rem 1.6rem;
+    }
+
+    /* =========================================
+       4. TRƯỜNG NHẬP LIỆU
+    ========================================= */
+
+    .supplier-form-page .form-group {
+        margin-bottom: 1.15rem;
+    }
+
+    .supplier-form-page .form-label {
+        display: block;
+        margin-bottom: 0.45rem;
+        color: #34415f;
+        font-size: 0.84rem;
+        font-weight: 650;
+        line-height: 1.4;
+    }
+
+    .supplier-form-page .required-mark {
+        color: #dc3545;
+    }
+
+    .supplier-form-page .form-control {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+
+        padding: 0.6rem 0.8rem;
+
+        color: var(--sup-ink);
+        background: #fff;
+
+        border: 1px solid #d8dfeb;
+        border-radius: 8px;
+
+        font-family: inherit;
+        font-size: 0.85rem;
+        line-height: 1.5;
+
+        box-shadow: none;
+
+        transition: border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+    }
+
+    .supplier-form-page textarea.form-control {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .supplier-form-page .form-control::placeholder {
+        color: #a0a9ba;
+        font-size: 0.83rem;
+    }
+
+    .supplier-form-page .form-control:hover {
+        border-color: #b8c5da;
+    }
+
+    .supplier-form-page .form-control:focus {
+        border-color: var(--sup-accent);
+        box-shadow: 0 0 0 3px rgba(43, 76, 160, 0.1);
+        outline: none;
+    }
+
+    /* Ghi chú */
+
+    .supplier-form-page .form-hint {
+        display: block;
+        margin-top: 0.35rem;
+        color: var(--sup-muted);
+        font-size: 0.76rem;
+        line-height: 1.5;
+    }
+
+    /* Lỗi */
+
+    .supplier-form-page .field-error {
+        display: none;
+        margin-top: 0.35rem;
+        color: #dc3545;
+        font-size: 0.78rem;
+        line-height: 1.4;
+    }
+
+    /* =========================================
+       5. NÚT THAO TÁC
+    ========================================= */
+
+    .supplier-form-page .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.6rem;
+
+        margin-top: 1.5rem;
+        padding-top: 1.1rem;
+
+        border-top: 1px solid var(--sup-line);
+    }
+
+    .supplier-form-page .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 110px;
+        padding: 0.6rem 1.15rem;
+
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.3;
+
+        white-space: nowrap;
+        text-decoration: none;
+        cursor: pointer;
+
+        border: 1px solid transparent;
+        border-radius: 8px;
+
+        transition: background-color 0.15s ease,
+                    color 0.15s ease,
+                    border-color 0.15s ease;
+    }
+
+    .supplier-form-page .btn-primary {
+        color: #fff !important;
+        background: var(--sup-accent) !important;
+        border-color: var(--sup-accent) !important;
+        -webkit-text-fill-color: #fff;
+    }
+
+    .supplier-form-page .btn-primary:hover {
+        color: #fff !important;
+        background: var(--sup-accent-dark) !important;
+        border-color: var(--sup-accent-dark) !important;
+    }
+
+    .supplier-form-page .btn-secondary {
+        color: var(--sup-muted) !important;
+        background: #fff !important;
+        border-color: var(--sup-line) !important;
+    }
+
+    .supplier-form-page .btn-secondary:hover {
+        color: var(--sup-ink) !important;
+        background: var(--sup-hover) !important;
+    }
+
+    .supplier-form-page .btn:focus-visible {
+        outline: 2px solid var(--sup-accent);
+        outline-offset: 2px;
+    }
+
+    /* =========================================
+       6. RESPONSIVE
+    ========================================= */
+
+    @media (max-width: 767.98px) {
+        .supplier-form-page {
+            padding: 0.5rem 12px 1.5rem;
+        }
+
+        .supplier-form-page .supplier-card {
+            margin-top: 0.8rem;
+        }
+
+        .supplier-form-page .supplier-card__body {
+            padding: 1.2rem;
+        }
+
+        .supplier-form-page .supplier-card__header {
+            padding: 0.85rem 1.2rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .supplier-form-page .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .supplier-form-page .form-actions .btn {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .supplier-form-page .btn,
+        .supplier-form-page .form-control {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 supplier-form-page">
+
+    <!-- Tiêu đề -->
+    <div class="page-header">
+        <h3>
+            {% if action == "add" %}
+                Thêm nhà cung cấp
+            {% else %}
+                Cập nhật nhà cung cấp
+            {% endif %}
+        </h3>
+    </div>
+
+    <!-- Thông báo -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Form -->
+    <div class="supplier-card">
+
+        <div class="supplier-card__header">
+            <h5>
+                {% if action == "add" %}
+                    Thông tin nhà cung cấp
+                {% else %}
+                    Chỉnh sửa thông tin nhà cung cấp
+                {% endif %}
+            </h5>
+        </div>
+
+        <div class="supplier-card__body">
+
+            <form method="POST" id="supplierForm">
+
+                <!-- Tên nhà cung cấp -->
+                <div class="form-group">
+                    <label class="form-label" for="supplierName">
+                        Tên nhà cung cấp
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="supplierName"
+                        name="TenNCC"
+                        class="form-control"
+                        maxlength="200"
+                        required
+                        placeholder="Nhập tên nhà cung cấp"
+                        value="{{ supplier.tenncc if supplier and supplier.tenncc is defined else supplier.TenNCC if supplier and supplier.TenNCC is defined else '' }}"
+                    >
+
+                    <small id="nameError" class="field-error"></small>
+                </div>
+
+                <!-- Số điện thoại -->
+                <div class="form-group">
+                    <label class="form-label" for="supplierPhone">
+                        Số điện thoại
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="supplierPhone"
+                        name="SoDienThoai"
+                        class="form-control"
+                        maxlength="10"
+                        pattern="0[0-9]{9}"
+                        inputmode="numeric"
+                        placeholder="Nhập số điện thoại"
+                        title="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0."
+                        value="{{ supplier.sodienthoai if supplier and supplier.sodienthoai is defined else supplier.SoDienThoai if supplier and supplier.SoDienThoai is defined else '' }}"
+                    >
+
+                    <small class="form-hint">
+                        Không bắt buộc. Nếu nhập, số điện thoại phải có đúng 10 chữ số và bắt đầu bằng 0.
+                    </small>
+
+                    <small id="phoneError" class="field-error"></small>
+                </div>
+
+                <!-- Email -->
+                <div class="form-group">
+                    <label class="form-label" for="supplierEmail">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="supplierEmail"
+                        name="Email"
+                        class="form-control"
+                        maxlength="100"
+                        placeholder="example@gmail.com"
+                        value="{{ supplier.email if supplier and supplier.email is defined else supplier.Email if supplier and supplier.Email is defined else '' }}"
+                    >
+
+                    <small class="form-hint">
+                        <small class="form-hint">
+                        Không bắt buộc. Có thể nhập tên email để hệ thống tự thêm @gmail.com.
+                        Nếu nhập email đầy đủ, vui lòng sử dụng đúng định dạng.
+</small>
+
+<small id="emailError" class="field-error"></small>
+                    </small>
+
+                    <small id="emailError" class="field-error"></small>
+                </div>
+
+                <!-- Tỉnh/Thành phố -->
+                <div class="form-group">
+                    <label class="form-label" for="supplierProvince">
+                        Tỉnh/Thành phố
+                    </label>
+
+                    <input
+                        type="text"
+                        id="supplierProvince"
+                        class="form-control"
+                        list="vietnamProvinces"
+                        placeholder="Nhập tên tỉnh/thành phố..."
+                        autocomplete="off"
+                    >
+
+                    <datalist id="vietnamProvinces">
+                        <option value="An Giang">
+                        <option value="Bắc Ninh">
+                        <option value="Cà Mau">
+                        <option value="Cao Bằng">
+                        <option value="Đắk Lắk">
+                        <option value="Điện Biên">
+                        <option value="Đồng Nai">
+                        <option value="Đồng Tháp">
+                        <option value="Gia Lai">
+                        <option value="Hà Nội">
+                        <option value="Hà Tĩnh">
+                        <option value="Hải Phòng">
+                        <option value="Hưng Yên">
+                        <option value="Khánh Hòa">
+                        <option value="Lai Châu">
+                        <option value="Lâm Đồng">
+                        <option value="Lạng Sơn">
+                        <option value="Lào Cai">
+                        <option value="Nghệ An">
+                        <option value="Ninh Bình">
+                        <option value="Phú Thọ">
+                        <option value="Quảng Ngãi">
+                        <option value="Quảng Ninh">
+                        <option value="Quảng Trị">
+                        <option value="Sơn La">
+                        <option value="Tây Ninh">
+                        <option value="Thái Nguyên">
+                        <option value="Thanh Hóa">
+                        <option value="Thành phố Đà Nẵng">
+                        <option value="Thành phố Cần Thơ">
+                        <option value="Thành phố Huế">
+                        <option value="Thành phố Hồ Chí Minh">
+                        <option value="Tuyên Quang">
+                        <option value="Vĩnh Long">
+                    </datalist>
+
+                    <small class="form-hint">
+                        Nhập chữ để tìm và chọn tỉnh/thành phố trong danh sách gợi ý.
+                    </small>
+
+                    <small id="provinceError" class="field-error"></small>
+                </div>
+
+                <!-- Địa chỉ cụ thể -->
+                <div class="form-group">
+                    <label class="form-label" for="supplierAddressDetail">
+                        Địa chỉ cụ thể
+                    </label>
+
+                    <textarea
+                        id="supplierAddressDetail"
+                        class="form-control"
+                        rows="2"
+                        maxlength="200"
+                        placeholder="Số nhà, tên đường, phường/xã..."
+                    ></textarea>
+
+                    <small class="form-hint">
+                        Có thể bỏ trống. Tổng địa chỉ tối đa 200 ký tự.
+                    </small>
+
+                    <small id="addressError" class="field-error"></small>
+                </div>
+
+                <!-- Địa chỉ thực tế gửi về Flask -->
+                <input
+                    type="hidden"
+                    id="supplierAddress"
+                    name="DiaChi"
+                    value="{{ supplier.diachi if supplier and supplier.diachi is defined else supplier.DiaChi if supplier and supplier.DiaChi is defined else '' }}"
+                >
+
+                <!-- Nút thao tác -->
+                <div class="form-actions">
+
+                    <a href="{{ url_for('suppliers.list_page') }}"
+                       class="btn btn-secondary">
+                        Quay lại
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if action == "add" %}
+                            Thêm nhà cung cấp
+                        {% else %}
+                            Cập nhật
+                        {% endif %}
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("supplierForm");
+
+    const nameInput = document.getElementById("supplierName");
+    const phoneInput = document.getElementById("supplierPhone");
+    const emailInput = document.getElementById("supplierEmail");
+
+    const provinceInput = document.getElementById("supplierProvince");
+    const detailInput = document.getElementById("supplierAddressDetail");
+    const addressInput = document.getElementById("supplierAddress");
+
+    const nameError = document.getElementById("nameError");
+    const phoneError = document.getElementById("phoneError");
+    const emailError = document.getElementById("emailError");
+    const provinceError = document.getElementById("provinceError");
+    const addressError = document.getElementById("addressError");
+
+    const provinces = Array.from(
+        document.querySelectorAll("#vietnamProvinces option")
+    ).map(option => option.value);
+
+    // ==========================================
+    // TÁCH ĐỊA CHỈ CŨ KHI CHỈNH SỬA
+    // ==========================================
+
+    const currentAddress = addressInput.value.trim();
+
+    if (currentAddress) {
+
+        const matchedProvince = provinces.find(province =>
+            currentAddress.endsWith(", " + province)
+        );
+
+        if (matchedProvince) {
+
+            provinceInput.value = matchedProvince;
+
+            detailInput.value = currentAddress
+                .slice(0, -(matchedProvince.length + 2))
+                .trim();
+
+        } else {
+
+            detailInput.value = currentAddress;
+        }
+    }
+
+    // ==========================================
+    // KIỂM TRA TÊN NHÀ CUNG CẤP
+    // ==========================================
+
+    function validateName() {
+
+        const name = nameInput.value.trim();
+
+        if (!name) {
+            nameError.textContent = "Tên nhà cung cấp không được để trống.";
+            nameError.style.display = "block";
+            nameInput.setCustomValidity("Vui lòng nhập tên nhà cung cấp.");
+            return false;
+        }
+
+        if (name.length > 200) {
+            nameError.textContent = "Tên nhà cung cấp tối đa 200 ký tự.";
+            nameError.style.display = "block";
+            nameInput.setCustomValidity("Tên nhà cung cấp quá dài.");
+            return false;
+        }
+
+        if (/^[0-9]+$/.test(name)) {
+            nameError.textContent = "Tên nhà cung cấp không được chỉ chứa chữ số.";
+            nameError.style.display = "block";
+            nameInput.setCustomValidity("Tên nhà cung cấp không hợp lệ.");
+            return false;
+        }
+
+        nameError.textContent = "";
+        nameError.style.display = "none";
+        nameInput.setCustomValidity("");
+
+        return true;
+    }
+
+    nameInput.addEventListener("input", validateName);
+
+    // ==========================================
+    // KIỂM TRA SỐ ĐIỆN THOẠI
+    // ==========================================
+
+    function validatePhone() {
+
+        const phone = phoneInput.value.trim();
+
+        if (phone === "") {
+            phoneError.textContent = "";
+            phoneError.style.display = "none";
+            phoneInput.setCustomValidity("");
+            return true;
+        }
+
+        if (!/^0[0-9]{9}$/.test(phone)) {
+
+            phoneError.textContent =
+                "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.";
+
+            phoneError.style.display = "block";
+            phoneInput.setCustomValidity("Số điện thoại không hợp lệ.");
+
+            return false;
+        }
+
+        phoneError.textContent = "";
+        phoneError.style.display = "none";
+        phoneInput.setCustomValidity("");
+
+        return true;
+    }
+
+    phoneInput.addEventListener("input", function () {
+
+        this.value = this.value
+            .replace(/[^0-9]/g, "")
+            .slice(0, 10);
+
+        validatePhone();
+    });
+
+// ==========================================
+// TỰ ĐỘNG THÊM ĐUÔI GMAIL
+// ==========================================
+
+function completeEmail() {
+
+    let email = emailInput.value.trim();
+
+    if (email === "") {
+        return true;
+    }
+
+    // Nếu chưa nhập @ thì tự thêm @gmail.com
+    if (!email.includes("@")) {
+        email += "@gmail.com";
+        emailInput.value = email;
+    }
+
+    return true;
+}
+
+    // ==========================================
+    // KIỂM TRA EMAIL
+    // ==========================================
+
+    function validateEmail() {
+
+        const email = emailInput.value.trim();
+
+        if (email === "") {
+            emailError.textContent = "";
+            emailError.style.display = "none";
+            emailInput.setCustomValidity("");
+            return true;
+        }
+
+        const emailRegex =
+            /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+        if (email.length > 100 || !emailRegex.test(email)) {
+
+            emailError.textContent =
+                "Vui lòng nhập email đúng định dạng.";
+
+            emailError.style.display = "block";
+            emailInput.setCustomValidity("Email không hợp lệ.");
+
+            return false;
+        }
+
+        emailError.textContent = "";
+        emailError.style.display = "none";
+        emailInput.setCustomValidity("");
+
+        return true;
+    }
+
+    emailInput.addEventListener("input", function () {
+        emailInput.setCustomValidity("");
+        emailError.style.display = "none";
+    });
+
+    // Tự thêm đuôi và kiểm tra khi rời khỏi ô email
+    emailInput.addEventListener("blur", function () {
+        completeEmail();
+        validateEmail();
+    });
+    // ==========================================
+    // KIỂM TRA TỈNH/THÀNH PHỐ
+    // ==========================================
+
+    function validateProvince() {
+
+        const province = provinceInput.value.trim();
+
+        if (province && !provinces.includes(province)) {
+
+            provinceError.textContent =
+                "Vui lòng chọn tỉnh/thành phố trong danh sách.";
+
+            provinceError.style.display = "block";
+
+            return false;
+        }
+
+        provinceError.textContent = "";
+        provinceError.style.display = "none";
+
+        return true;
+    }
+
+    provinceInput.addEventListener("input", validateProvince);
+
+    // ==========================================
+    // KIỂM TRA ĐỊA CHỈ
+    // ==========================================
+
+    function validateAddress() {
+
+        const detail = detailInput.value.trim();
+        const province = provinceInput.value.trim();
+
+        const fullAddress = [detail, province]
+            .filter(Boolean)
+            .join(", ");
+
+        if (fullAddress.length > 200) {
+
+            addressError.textContent =
+                "Địa chỉ không được vượt quá 200 ký tự.";
+
+            addressError.style.display = "block";
+
+            return false;
+        }
+
+        addressError.textContent = "";
+        addressError.style.display = "none";
+
+        return true;
+    }
+
+    detailInput.addEventListener("input", validateAddress);
+    provinceInput.addEventListener("input", validateAddress);
+
+    // ==========================================
+    // KIỂM TRA VÀ GỬI FORM
+    // ==========================================
+
+    form.addEventListener("submit", function (event) {
+
+        const validName = validateName();
+        const validPhone = validatePhone();
+        const validEmail = validateEmail();
+        const validProvince = validateProvince();
+        const validAddress = validateAddress();
+
+        if (
+            !validName ||
+            !validPhone ||
+            !validEmail ||
+            !validProvince ||
+            !validAddress
+        ) {
+
+            event.preventDefault();
+
+            if (!validName) {
+                nameInput.focus();
+            } else if (!validPhone) {
+                phoneInput.focus();
+            } else if (!validEmail) {
+                emailInput.focus();
+            } else if (!validProvince) {
+                provinceInput.focus();
+            } else {
+                detailInput.focus();
+            }
+
+            return;
+        }
+
+        const detail = detailInput.value.trim();
+        const province = provinceInput.value.trim();
+
+        const fullAddress = [detail, province]
+            .filter(Boolean)
+            .join(", ");
+
+        // Gửi địa chỉ hoàn chỉnh về Flask
+        addressInput.value = fullAddress;
+    });
+
+});
+</script>
+
+{% endblock %}

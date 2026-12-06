@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% set active_menu = "books" %}
+
+{% block title %}Chi tiết sách{% endblock %}
+{% block page_title %}Chi tiết sách{% endblock %}
+{% block page_subtitle %}Thông tin chi tiết của sách trong hệ thống Bookshop{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--outline" href="/books/">← Quay lại danh sách</a>
+{% endblock %}
+
+{# Đã có nút Quay lại danh sách ở đầu trang nên ẩn nút mặc định ở cuối #}
+{% block back_button %}{% endblock %}
+
+{#
+  BIẾN TRUYỀN TỪ modules/books.py:
+    sach    = dict: masach, tensach, tentacgia, tentheloai, tennxb, giaban, trangthai, dangdung
+    ton_kho = list dict: tenkho, soluongton (rỗng nếu sách chưa có trong kho nào)
+#}
+
+{% block content %}
+  {% set tong_ton = ton_kho|sum(attribute='soluongton') %}
+  {% set ma = sach.masach %}
+
+  <style>
+    .book-card { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff; }
+    .book-card__head { background: #e4ecf8; padding: 12px 24px; font-size: 13px;
+      font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1e2a47; }
+    .book-card__body { padding: 24px; }
+    .book-card__title { margin: 0; font-size: 24px; font-weight: 700; color: #1b2440; }
+    .book-card__author { margin: 6px 0 0; color: #6b7a99; }
+    .book-card__grid { display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 20px 24px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .book-card__label { font-size: 12px; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; color: #7a88a6; margin-bottom: 4px; }
+    .book-card__value { color: #1b2440; }
+    .book-card__note { font-size: 12px; color: #7a88a6; margin-top: 4px; }
+    .book-card__foot { display: flex; justify-content: flex-end; gap: 12px;
+      padding: 16px 24px; border-top: 1px solid #e2e8f0; }
+    .book-card__foot form { margin: 0; }
+    @media (max-width: 640px) { .book-card__grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+
+  <section class="book-card">
+    <div class="book-card__head">Thông tin chung · {{ ma }}</div>
+
+    <div class="book-card__body">
+      <h2 class="book-card__title">{{ sach.tensach }}</h2>
+      <p class="book-card__author">Tác giả: {{ sach.tentacgia }}</p>
+
+      <div class="book-card__grid">
+        <div>
+          <div class="book-card__label">Mã sách</div>
+          <div class="book-card__value">{{ ma }}</div>
+        </div>
+        <div>
+          <div class="book-card__label">Thể loại</div>
+          <div class="book-card__value">{{ sach.tentheloai }}</div>
+        </div>
+        <div>
+          <div class="book-card__label">Nhà xuất bản</div>
+          <div class="book-card__value">{{ sach.tennxb }}</div>
+        </div>
+        <div>
+          <div class="book-card__label">Giá bán</div>
+          <div class="book-card__value">{{ "{:,.0f}".format(sach.giaban).replace(",", ".") }} đ</div>
+        </div>
+        <div>
+          <div class="book-card__label">Tồn kho</div>
+          <div class="book-card__value">{{ tong_ton }} cuốn</div>
+          {% for t in ton_kho %}
+            <div class="book-card__note">{{ t.tenkho }}: {{ t.soluongton }}</div>
+          {% else %}
+            <div class="book-card__note">Chưa có trong kho nào</div>
+          {% endfor %}
+        </div>
+        <div>
+          <div class="book-card__label">Trạng thái</div>
+          <div class="book-card__value">
+            {% if sach.trangthai %}
+              <span class="badge badge--active">Đang bán</span>
+            {% else %}
+              <span class="badge badge--inactive">Ngừng bán</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="book-card__foot">
+      <a class="btn btn--edit" href="/books/edit/{{ sach.masach }}">Sửa sách</a>
+      {% if sach.dangdung %}
+        {% set msg = 'Sách "' ~ sach.tensach ~ '" đã được sử dụng trong phiếu nhập/xuất hoặc kho nên sẽ chuyển sang trạng thái Ngừng bán. Tiếp tục?' %}
+      {% else %}
+        {% set msg = 'Có muốn xóa sách "' ~ sach.tensach ~ '" không?' %}
+      {% endif %}
+      <form method="post" action="/books/delete/{{ sach.masach }}"
+            onsubmit='return confirm({{ msg|tojson }});'>
+        <button type="submit" class="btn btn--delete">Xóa sách</button>
+      </form>
+    </div>
+  </section>
+{% endblock %}

@@ -1,18 +1,20 @@
 {% extends "base.html" %}
 {% set active_menu = "books" %}
 
-{% block title %}Thêm sách{% endblock %}
-{% block page_title %}Thêm sách mới{% endblock %}
-{% block page_subtitle %}Nhập thông tin cuốn sách cần thêm vào hệ thống{% endblock %}
+{% block title %}{{ "Sửa sách" if che_do_sua else "Thêm sách" }}{% endblock %}
+{% block page_title %}{{ "Sửa thông tin sách" if che_do_sua else "Thêm sách mới" }}{% endblock %}
+{% block page_subtitle %}{{ "Cập nhật thông tin cuốn sách" if che_do_sua else "Nhập thông tin cuốn sách cần thêm vào hệ thống" }}{% endblock %}
 
 {#
   BIẾN TRUYỀN TỪ modules/books.py:
-    form       = dữ liệu người dùng vừa nhập (giữ lại khi báo lỗi)
-    loi        = câu báo lỗi (hoặc None)
-    sach_da_co = True nếu sách đã tồn tại
-    authors    = list dict: matacgia, tentacgia
-    categories = list dict: matheloai, tentheloai
-    publishers = list dict: manxb, tennxb
+    che_do_sua  = True khi sửa, False khi thêm
+    form_action = địa chỉ form gửi dữ liệu tới
+    form        = dữ liệu hiện tại / vừa nhập (giữ lại khi báo lỗi)
+    loi         = câu báo lỗi (hoặc None)
+    sach_da_co  = True nếu sách đã tồn tại (chỉ dùng khi thêm)
+    authors     = list dict: matacgia, tentacgia
+    categories  = list dict: matheloai, tentheloai
+    publishers  = list dict: manxb, tennxb
 #}
 
 {% block content %}
@@ -31,7 +33,7 @@
     .book-form .actions { display: flex; gap: 8px; margin-top: 8px; }
   </style>
 
-  <form class="book-form" method="post" action="/books/add">
+  <form class="book-form" method="post" action="{{ form_action }}">
     {% if loi %}
       <div class="error-box">
         {{ loi }}
@@ -96,8 +98,18 @@
              value="{{ form.get('giaban', '') }}" required>
     </div>
 
+    {% if che_do_sua %}
+    <div class="field">
+      <label for="trangthai">Trạng thái</label>
+      <select id="trangthai" name="trangthai">
+        <option value="1" {% if form.get('trangthai') != '0' %}selected{% endif %}>Đang bán</option>
+        <option value="0" {% if form.get('trangthai') == '0' %}selected{% endif %}>Ngừng bán</option>
+      </select>
+    </div>
+    {% endif %}
+
     <div class="actions">
-      <button type="submit" class="btn btn--primary">Lưu sách</button>
+      <button type="submit" class="btn btn--primary">{{ "Lưu thay đổi" if che_do_sua else "Lưu sách" }}</button>
       <a class="btn" href="/books/">Hủy</a>
     </div>
   </form>

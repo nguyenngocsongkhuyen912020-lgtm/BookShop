@@ -178,6 +178,26 @@ body:has(.publishers-page) {
     margin-top: 0.1rem;
 }
 
+/* Tiêu đề thông tin + nút chỉnh sửa */
+.publishers-page .publisher-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+}
+
+.publishers-page .publisher-info-header h5 {
+    margin: 0 !important;
+}
+
+/* Nút chỉnh sửa trong khung thông tin */
+.publishers-page .publisher-info-header .btn {
+    flex: 0 0 auto;
+    min-width: 115px;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+}
 /* =========================================================
    4. BUTTONS
 ========================================================= */
@@ -794,59 +814,64 @@ body:has(.publishers-page) {
 <div class="container-fluid py-4 publishers-page">
 
     <!-- Tiêu đề -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3>Chi tiết nhà xuất bản</h3>
-        </div>
-
-        <button type="button"
-                class="btn btn-primary"
-                onclick="document.getElementById('editPublisherDialog').showModal()">
-            Chỉnh sửa
-        </button>
+    <div class="mb-3">
+        <h3>Chi tiết nhà xuất bản</h3>
     </div>
 
-    <!-- Thông tin nhà xuất bản -->
-    <div class="card mb-4">
-        <div class="card-body">
+ <!-- Thông tin nhà xuất bản -->
+<div class="card mb-4">
+    <div class="card-body">
 
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <strong>Mã nhà xuất bản:</strong>
-                    {{ publisher.manxb }}
-                </div>
+        <!-- Tiêu đề và nút chỉnh sửa -->
+        <div class="publisher-info-header">
+            <h5>Thông tin nhà xuất bản</h5>
 
-                <div class="col-md-6 mb-3">
-                    <strong>Tên nhà xuất bản:</strong>
-                    {{ publisher.tennxb }}
-                </div>
+            <button type="button"
+                    class="btn btn-primary"
+                    onclick="document.getElementById('editPublisherDialog').showModal()">
+                Chỉnh sửa
+            </button>
+        </div>
 
-                <div class="col-md-6 mb-3">
-                    <strong>Số điện thoại:</strong>
-                    {{ publisher.sodienthoai or '-' }}
-                </div>
+        <!-- Nội dung thông tin -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <strong>Mã nhà xuất bản:</strong>
+                {{ publisher.manxb }}
+            </div>
 
-                <div class="col-md-6 mb-3">
-                    <strong>Địa chỉ:</strong>
-                    {{ publisher.diachi or '-' }}
-                </div>
+            <div class="col-md-6 mb-3">
+                <strong>Tên nhà xuất bản:</strong>
+                {{ publisher.tennxb }}
+            </div>
 
-                <div class="col-md-6 mb-3">
-                    <strong>Số sách liên kết:</strong>
-                    {{ publisher.sosach }}
-                </div>
+            <div class="col-md-6 mb-3">
+                <strong>Số điện thoại:</strong>
+                {{ publisher.sodienthoai or '-' }}
+            </div>
 
-                <div class="col-md-6 mb-3">
-                    <strong>Trạng thái:</strong>
-                    {% if publisher.trangthai %}
-                        <span class="badge bg-success">Hoạt động</span>
-                    {% else %}
-                        <span class="badge bg-secondary">Ngừng hoạt động</span>
-                    {% endif %}
-                </div>
+            <div class="col-md-6 mb-3">
+                <strong>Địa chỉ:</strong>
+                {{ publisher.diachi or '-' }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Số sách liên kết:</strong>
+                {{ publisher.sosach }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Trạng thái:</strong>
+                {% if publisher.trangthai %}
+                    <span class="badge bg-success">Hoạt động</span>
+                {% else %}
+                    <span class="badge bg-secondary">Ngừng hoạt động</span>
+                {% endif %}
             </div>
         </div>
+
     </div>
+</div>
 
     <!-- Danh sách sách liên kết -->
     <div class="card mb-4">

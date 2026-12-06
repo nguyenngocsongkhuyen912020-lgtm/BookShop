@@ -114,23 +114,29 @@
       {% endif %}
     {% endwith %}
 
+
     {% block page_head %}
     <div class="page-head">
-      <div>
-        <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
-        <p class="page-subtitle">{% block page_subtitle %}{% endblock %}</p>
-      </div>
-      <div class="flex gap-8">{% block page_actions %}{% endblock %}</div>
+        <div>
+            <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+            <p class="page-subtitle">{% block page_subtitle %}{% endblock %}</p>
+        </div>
+
+        <div class="page-head-right">
+            <div class="flex gap-8">
+                {% block page_actions %}{% endblock %}
+            </div>
+
+            {% block back_button %}
+            <a class="btn btn--outline"
+              href="{{ back_url|default('javascript:history.back()') }}">
+                ← Quay lại
+            </a>
+            {% endblock %}
+        </div>
     </div>
     {% endblock %}
-
     {% block content %}{% endblock %}
-
-    {% block back_button %}
-    <div class="page-footer-actions">
-      <a class="btn btn--outline" href="{{ back_url|default('javascript:history.back()') }}">← Quay lại</a>
-    </div>
-    {% endblock %}
   </main>
 
   <!-- ===== FOOTER ===== -->

@@ -775,27 +775,45 @@ body:has(.suppliers-page) {
         justify-content: space-between;
     }
 }
+/* Tiêu đề khung thông tin */
+.suppliers-page .supplier-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+}
+
+.suppliers-page .supplier-info-header h4 {
+    margin: 0;
+    color: var(--sup-navy);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
 </style>
 
 <div class="container-fluid py-4 suppliers-page">
 
-    <!-- Tiêu đề -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h3>Chi tiết nhà cung cấp</h3>
-        </div>
-
-        <button type="button"
-                class="btn btn-primary"
-                onclick="document.getElementById('editSupplierDialog').showModal()">
-            Chỉnh sửa
-        </button>
+    <!-- Tiêu đề chính của trang -->
+    <div class="mb-4">
+        <h3>Chi tiết nhà cung cấp</h3>
     </div>
-
     <!-- Thông tin nhà cung cấp -->
     <div class="card mb-4">
         <div class="card-body">
 
+            <!-- Tiêu đề và nút chỉnh sửa -->
+            <div class="supplier-info-header">
+                <h4>Thông tin nhà cung cấp</h4>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="document.getElementById('editSupplierDialog').showModal()">
+                    Chỉnh sửa
+                </button>
+            </div>
+
+            <!-- Nội dung thông tin -->
             <div class="row">
 
                 <div class="col-md-6 mb-3">

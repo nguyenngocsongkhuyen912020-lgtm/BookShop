@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set active_menu = "exports" %}
+
+{% block title %}Phiếu xuất{% endblock %}
+{% block page_title %}Danh sách phiếu xuất{% endblock %}
+{% block page_subtitle %}Quản lý các phiếu xuất sách và trừ tồn kho theo từng kho{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--outline" href="/">← Trang chủ</a>
+  <a class="btn btn--primary" href="/exports/add">+ Tạo phiếu xuất</a>
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã phiếu</th>
+          <th>Ngày xuất</th>
+          <th>Kho xuất</th>
+          <th>Lý do</th>
+          <th class="col-num">Số lượng</th>
+          <th class="col-num">Tổng tiền</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for px in exports %}
+        <tr>
+          <td><strong>PX{{ "%03d"|format(px.maphieuxuat) }}</strong></td>
+          <td>{{ px.ngayxuat.strftime("%d/%m/%Y %H:%M") if px.ngayxuat else "" }}</td>
+          <td>{{ px.tenkho }}</td>
+          <td>{{ px.lydo or "—" }}</td>
+          <td class="col-num">{{ px.tong_so_luong }}</td>
+          <td class="col-num">{{ "{:,.0f}".format(px.tong_tien).replace(",", ".") }} đ</td>
+          <td>
+            <div class="flex gap-8">
+              <a class="btn btn--sm btn--outline" href="/exports/{{ px.maphieuxuat }}">Chi tiết</a>
+              <a class="btn btn--sm btn--edit" href="/exports/{{ px.maphieuxuat }}?print=1" target="_blank">In phiếu</a>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="empty-state">Chưa có phiếu xuất nào.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

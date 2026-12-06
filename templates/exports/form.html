@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+{% set active_menu = "exports" %}
+
+{% block title %}Tạo phiếu xuất{% endblock %}
+{% block page_title %}Tạo phiếu xuất mới{% endblock %}
+{% block page_subtitle %}Chọn kho xuất, nhập lý do và thêm danh sách sách cần xuất{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--outline" href="/exports/">← Danh sách phiếu xuất</a>
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .export-form-card {
+    max-width: 100%;
+    width: 100%;
+  }
+  .items-box {
+    margin-top: 22px;
+    border-top: 1px solid var(--c-border);
+    padding-top: 18px;
+  }
+  .items-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .items-cols {
+    display: grid;
+    grid-template-columns: minmax(220px, 2.4fr) minmax(100px, 0.9fr) minmax(130px, 1.1fr) minmax(130px, 1.1fr) 84px;
+    gap: 12px;
+    padding: 0 2px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--c-text-muted);
+    text-transform: uppercase;
+  }
+  .item-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 2.4fr) minmax(100px, 0.9fr) minmax(130px, 1.1fr) minmax(130px, 1.1fr) 84px;
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 12px;
+  }
+  .row-subtotal {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    background: #f8faff;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--c-text);
+  }
+  .stock-preview {
+    font-size: 12px;
+    color: var(--c-text-muted);
+    margin-top: 4px;
+  }
+  .summary-bar {
+    margin-top: 16px;
+    padding: 14px 18px;
+    background: var(--c-input-bg);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    display: flex;
+    justify-content: flex-end;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .summary-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .summary-label {
+    font-size: 12px;
+    color: var(--c-text-muted);
+    font-weight: 600;
+  }
+  .summary-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--c-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 860px) {
+    .items-cols { display: none; }
+    .item-row {
+      grid-template-columns: 1fr;
+      border: 1px solid var(--c-border);
+      padding: 12px;
+      border-radius: 8px;
+    }
+    .summary-bar {
+      justify-content: space-between;
+    }
+    .summary-item {
+      align-items: flex-start;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  {% if loi %}
+    <div class="flash-area">
+      <div class="alert alert--error">{{ loi }}</div>
+    </div>
+  {% endif %}
+
+  <form method="post" action="/exports/add" class="form-card export-form-card" id="exportForm">
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label" for="makho">Kho xuất <span class="req">*</span></label>
+        <select class="form-control" id="makho" name="makho" required>
+          <option value="">-- Chọn kho xuất --</option>
+          {% for w in warehouses %}
+            <option value="{{ w.makho }}" {% if form_data.makho|string == w.makho|string %}selected{% endif %}>
+              {{ w.tenkho }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="ngayxuat">Ngày xuất</label>
+        <input class="form-control" type="date" id="ngayxuat" name="ngayxuat"
+               value="{{ form_data.ngayxuat }}">
+        <span class="form-hint">Để trống sẽ tự lấy ngày hiện tại.</span>
+      </div>
+
+      <div class="form-group form-group--full">
+        <label class="form-label" for="lydo">Lý do xuất</label>
+        <input class="form-control" type="text" id="lydo" name="lydo" maxlength="255"
+               placeholder="Ví dụ: Bán lẻ tại quầy, Điều chuyển kho..."
+               value="{{ form_data.lydo }}">
+      </div>
+    </div>
+
+    <div class="items-box">
+      <div class="items-head">
+        <div>
+          <h2 class="section-title" style="margin-bottom: 2px;">Chi tiết sách xuất</h2>
+          <p class="form-hint">Chọn kho và sách để xem tồn kho; hệ thống tự tính thành tiền và tổng phiếu.</p>
+        </div>
+        <button type="button" class="btn btn--outline btn--sm" id="addRowBtn">+ Thêm dòng sách</button>
+      </div>
+
+      <div class="items-cols">
+        <div>Sách</div>
+        <div>Số lượng</div>
+        <div>Đơn giá xuất (đ)</div>
+        <div>Thành tiền</div>
+        <div>Thao tác</div>
+      </div>
+
+      <div id="itemsContainer">
+        {% set rows_to_render = draft_items if draft_items else [{"masach": "", "soluong": "1", "dongiaxuat": ""}] %}
+        {% for r in rows_to_render %}
+          <div class="item-row">
+            <div>
+              <select class="form-control book-select" name="masach[]" required>
+                <option value="">-- Chọn sách --</option>
+                {% for b in books %}
+                  {% set price_int = (b.giaban|round(0, 'floor')|int) if b.giaban is not none else 0 %}
+                  <option value="{{ b.masach }}"
+                          data-price="{{ price_int }}"
+                          {% if r.masach|string == b.masach|string %}selected{% endif %}>
+                    {{ b.tensach }}{% if not b.trangthai %} (Ngừng bán){% endif %}
+                  </option>
+                {% endfor %}
+              </select>
+              <div class="stock-preview" data-stock-hint>Tồn kho: —</div>
+            </div>
+
+            <div>
+              <input class="form-control qty-input" type="number" name="soluong[]" min="1" step="1"
+                     placeholder="Số lượng" value="{{ r.soluong }}" required>
+            </div>
+
+            <div>
+              <input class="form-control price-input" type="number" name="dongiaxuat[]" min="1" step="1"
+                     placeholder="Đơn giá xuất" value="{{ r.dongiaxuat }}" required>
+            </div>
+
+            <div>
+              <div class="row-subtotal" data-row-subtotal>0 đ</div>
+            </div>
+
+            <div>
+              <button type="button" class="btn btn--sm btn--delete remove-row-btn">Xóa</button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-bar">
+        <div class="summary-item">
+          <span class="summary-label">Tổng số lượng xuất</span>
+          <span class="summary-value" id="totalQty">0</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Tổng tiền</span>
+          <span class="summary-value" id="totalAmount">0 đ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn btn--outline" href="/exports/">Hủy</a>
+      <button type="submit" class="btn btn--primary">Tạo phiếu xuất</button>
+    </div>
+  </form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const stockLookup = {
+      {% for st in stocks %}
+        "{{ st.makho }}_{{ st.masach }}": {{ st.soluongton }},
+      {% endfor %}
+    };
+
+    const warehouseSelect = document.getElementById("makho");
+    const container = document.getElementById("itemsContainer");
+    const addBtn = document.getElementById("addRowBtn");
+    const totalQtyEl = document.getElementById("totalQty");
+    const totalAmountEl = document.getElementById("totalAmount");
+
+    function formatVnd(num) {
+      const n = Number.isFinite(num) ? Math.round(num) : 0;
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " đ";
+    }
+
+    function updateRow(row) {
+      const khoId = warehouseSelect.value;
+      const bookSelect = row.querySelector(".book-select");
+      const qtyInput = row.querySelector(".qty-input");
+      const priceInput = row.querySelector(".price-input");
+      const hintEl = row.querySelector("[data-stock-hint]");
+      const subtotalEl = row.querySelector("[data-row-subtotal]");
+
+      const bookId = bookSelect.value;
+      const selectedOpt = bookSelect.options[bookSelect.selectedIndex];
+      if (selectedOpt && selectedOpt.dataset.price && (!priceInput.value || priceInput.dataset.autofilled === "1")) {
+        priceInput.value = selectedOpt.dataset.price;
+        priceInput.dataset.autofilled = "1";
+      }
+
+      if (!khoId || !bookId) {
+        hintEl.textContent = "Tồn kho: —";
+      } else {
+        const ton = stockLookup[khoId + "_" + bookId] ?? 0;
+        hintEl.textContent = "Tồn kho tại kho đã chọn: " + ton;
+      }
+
+      const qty = parseInt(qtyInput.value, 10);
+      const price = parseFloat(priceInput.value);
+      const validQty = Number.isFinite(qty) && qty > 0 ? qty : 0;
+      const validPrice = Number.isFinite(price) && price > 0 ? price : 0;
+      const lineTotal = validQty * validPrice;
+
+      subtotalEl.textContent = formatVnd(lineTotal);
+      return { qty: validQty, amount: lineTotal };
+    }
+
+    function refreshAll() {
+      let sumQty = 0;
+      let sumAmount = 0;
+      container.querySelectorAll(".item-row").forEach(function (row) {
+        const res = updateRow(row);
+        sumQty += res.qty;
+        sumAmount += res.amount;
+      });
+      totalQtyEl.textContent = sumQty.toString();
+      totalAmountEl.textContent = formatVnd(sumAmount);
+    }
+
+    function bindRowEvents(row) {
+      const bookSelect = row.querySelector(".book-select");
+      const qtyInput = row.querySelector(".qty-input");
+      const priceInput = row.querySelector(".price-input");
+      const removeBtn = row.querySelector(".remove-row-btn");
+
+      bookSelect.addEventListener("change", function () {
+        priceInput.dataset.autofilled = "1";
+        refreshAll();
+      });
+      qtyInput.addEventListener("input", refreshAll);
+      priceInput.addEventListener("input", function () {
+        priceInput.dataset.autofilled = "0";
+        refreshAll();
+      });
+      removeBtn.addEventListener("click", function () {
+        if (container.querySelectorAll(".item-row").length > 1) {
+          row.remove();
+        } else {
+          bookSelect.value = "";
+          qtyInput.value = "1";
+          priceInput.value = "";
+          priceInput.dataset.autofilled = "0";
+        }
+        refreshAll();
+      });
+    }
+
+    container.querySelectorAll(".item-row").forEach(bindRowEvents);
+    warehouseSelect.addEventListener("change", refreshAll);
+
+    addBtn.addEventListener("click", function () {
+      const firstRow = container.querySelector(".item-row");
+      const clone = firstRow.cloneNode(true);
+      clone.querySelector(".book-select").value = "";
+      clone.querySelector(".qty-input").value = "1";
+      const clonePrice = clone.querySelector(".price-input");
+      clonePrice.value = "";
+      clonePrice.dataset.autofilled = "0";
+      clone.querySelector("[data-stock-hint]").textContent = "Tồn kho: —";
+      clone.querySelector("[data-row-subtotal]").textContent = "0 đ";
+      bindRowEvents(clone);
+      container.appendChild(clone);
+      refreshAll();
+    });
+
+    refreshAll();
+  })();
+</script>
+{% endblock %}

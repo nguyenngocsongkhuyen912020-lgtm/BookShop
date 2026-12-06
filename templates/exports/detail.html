@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% set active_menu = "exports" %}
+
+{% block title %}Chi tiết phiếu xuất{% endblock %}
+{% block page_title %}Phiếu xuất kho PX{{ "%03d"|format(header.maphieuxuat) }}{% endblock %}
+{% block page_subtitle %}Thông tin chi tiết phiếu xuất và danh sách sách đã xuất{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--outline no-print" href="/exports/">← Quay lại danh sách</a>
+  <button type="button" class="btn btn--primary no-print" id="printBtn">In phiếu xuất</button>
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .export-detail-card { max-width: 900px; margin-bottom: 20px; }
+  .print-only-title { display: none; }
+
+  @media print {
+    .topbar,
+    .footer,
+    .flash-area,
+    .no-print,
+    .page-actions { display: none !important; }
+    body { background: #fff !important; }
+    .app-shell {
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+    }
+    .app-main { padding: 0 !important; }
+    .form-card { border: 1px solid #cbd5e1 !important; max-width: 100% !important; }
+    .print-only-title {
+      display: block;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .print-only-title h2 { font-size: 20px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <div class="print-only-title">
+    <h2>PHIẾU XUẤT KHO SÁCH — PX{{ "%03d"|format(header.maphieuxuat) }}</h2>
+    <p class="form-hint">Bookshop Management System</p>
+  </div>
+
+  <div class="form-card export-detail-card">
+    <div class="form-grid">
+      <div>
+        <div class="form-hint">Mã phiếu xuất</div>
+        <div><strong>PX{{ "%03d"|format(header.maphieuxuat) }}</strong></div>
+      </div>
+      <div>
+        <div class="form-hint">Ngày xuất</div>
+        <div>{{ header.ngayxuat.strftime("%d/%m/%Y %H:%M") if header.ngayxuat else "" }}</div>
+      </div>
+      <div>
+        <div class="form-hint">Kho xuất</div>
+        <div>{{ header.tenkho }}{% if header.diachi %} — {{ header.diachi }}{% endif %}</div>
+      </div>
+      <div>
+        <div class="form-hint">Lý do xuất</div>
+        <div>{{ header.lydo or "—" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã sách</th>
+          <th>Tên sách</th>
+          <th class="col-num">Số lượng xuất</th>
+          <th class="col-num">Đơn giá xuất</th>
+          <th class="col-num">Thành tiền</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in details %}
+        <tr>
+          <td>{{ d.masach }}</td>
+          <td>{{ d.tensach }}</td>
+          <td class="col-num">{{ d.soluong }}</td>
+          <td class="col-num">{{ "{:,.0f}".format(d.dongiaxuat).replace(",", ".") }} đ</td>
+          <td class="col-num">{{ "{:,.0f}".format(d.thanh_tien).replace(",", ".") }} đ</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="empty-state">Phiếu xuất chưa có dòng chi tiết nào.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% if details %}
+      <tfoot>
+        <tr>
+          <td colspan="2"><strong>Tổng cộng</strong></td>
+          <td class="col-num"><strong>{{ tong_so_luong }}</strong></td>
+          <td></td>
+          <td class="col-num"><strong>{{ "{:,.0f}".format(tong_tien).replace(",", ".") }} đ</strong></td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const printBtn = document.getElementById("printBtn");
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        window.print();
+      });
+    }
+    {% if auto_print %}
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        window.print();
+      }, 200);
+    });
+    {% endif %}
+  })();
+</script>
+{% endblock %}

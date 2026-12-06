@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set active_menu = "categories" %}
+
+{% block title %}Thể loại{% endblock %}
+{% block page_title %}Danh sách thể loại{% endblock %}
+{% block page_subtitle %}Quản lý thông tin thể loại sách trong hệ thống Bookshop{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--outline" href="/">← Quay lại</a>
+  <a class="btn btn--primary" href="/categories/add">+ Thêm thể loại</a>
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã thể loại</th>
+          <th>Tên thể loại</th>
+          <th class="col-num">Số sách</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td>{{ c.matheloai }}</td>
+          <td>{{ c.tentheloai }}</td>
+          <td class="col-num">{{ c.sosach }}</td>
+          <td>
+            {% if c.trangthai %}
+              <span class="badge badge--active">Hoạt động</span>
+            {% else %}
+              <span class="badge badge--inactive">Ngừng hoạt động</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="flex gap-8">
+              <a class="btn btn--sm btn--outline" href="/categories/view/{{ c.matheloai }}">Xem</a>
+              <a class="btn btn--sm btn--edit" href="/categories/edit/{{ c.matheloai }}">Sửa</a>
+              {% if c.dangdung %}
+                {% set msg = 'Thể loại "' ~ c.tentheloai ~ '" đã được sách tham chiếu nên sẽ chuyển sang trạng thái Ngừng hoạt động. Tiếp tục?' %}
+              {% else %}
+                {% set msg = 'Bạn có chắc chắn muốn xóa thể loại "' ~ c.tentheloai ~ '" không?' %}
+              {% endif %}
+              <form method="post" action="/categories/delete/{{ c.matheloai }}"
+                    onsubmit='return confirm({{ msg|tojson }});'>
+                <button type="submit" class="btn btn--sm btn--delete">Xóa</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-state">Chưa có thể loại nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

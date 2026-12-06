@@ -315,3 +315,20 @@ textarea.form-control { height: auto; min-height: 90px; padding: 10px 12px; resi
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+.page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.page-head-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.page-footer-actions {
+    display: none;
+}

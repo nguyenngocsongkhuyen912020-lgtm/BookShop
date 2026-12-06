@@ -1,5 +1,5 @@
-"""Module Quản lý tác giả - Nguyễn Hồng Gia Bảo (US02).
-Chỉ sửa file này và thư mục templates/authors/."""
+"""Module Tác giả - người phụ trách tự viết code trong file này.
+Chỉ sửa file này và thư mục templates/authors/ của mình."""
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from database import execute, query_all, query_one

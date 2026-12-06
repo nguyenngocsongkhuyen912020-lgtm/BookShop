@@ -6,8 +6,12 @@
 {% block page_subtitle %}Quản lý thông tin sách trong hệ thống Bookshop{% endblock %}
 
 {% block page_actions %}
+  <a class="btn btn--outline" href="/">← Quay lại</a>
   <a class="btn btn--primary" href="/books/add">+ Thêm sách</a>
 {% endblock %}
+
+{# Ẩn nút Quay lại mặc định ở cuối trang vì đã đưa lên đầu #}
+{% block back_button %}{% endblock %}
 
 {#
   BIẾN TRUYỀN TỪ modules/books.py:

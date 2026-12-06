@@ -54,6 +54,7 @@
           </td>
           <td>
             <div class="flex gap-8">
+              <a class="btn btn--sm btn--outline" href="/books/view/{{ b.masach }}">Xem</a>
               <a class="btn btn--sm btn--edit" href="/books/edit/{{ b.masach }}">Sửa</a>
               {% if b.dangdung %}
                 {% set msg = 'Sách "' ~ b.tensach ~ '" đã được sử dụng trong phiếu nhập/xuất hoặc kho nên sẽ chuyển sang trạng thái Ngừng bán. Tiếp tục?' %}

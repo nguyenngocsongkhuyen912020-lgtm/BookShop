@@ -175,3 +175,32 @@ def delete_page(masach):
         execute("DELETE FROM Sach WHERE MaSach = %s", (masach,))
 
     return redirect(url_for("books.list_page"))
+
+
+
+@books_bp.route("/view/<int:masach>")
+def view_page(masach):
+    sach = query_one("""
+        SELECT s.MaSach, s.TenSach, tg.TenTacGia, tl.TenTheLoai,
+               nxb.TenNXB, s.GiaBan, s.TrangThai,
+               (EXISTS (SELECT 1 FROM CTPhieuNhap x WHERE x.MaSach = s.MaSach)
+                OR EXISTS (SELECT 1 FROM CTPhieuXuat x WHERE x.MaSach = s.MaSach)
+                OR EXISTS (SELECT 1 FROM ChiTietKho x WHERE x.MaSach = s.MaSach)
+               ) AS DangDung
+        FROM Sach s
+        JOIN TacGia tg ON s.MaTacGia = tg.MaTacGia
+        JOIN TheLoai tl ON s.MaTheLoai = tl.MaTheLoai
+        JOIN NhaXuatBan nxb ON s.MaNXB = nxb.MaNXB
+        WHERE s.MaSach = %s
+    """, (masach,))
+    if sach is None:
+        abort(404)
+
+    ton_kho = query_all("""
+        SELECT k.TenKho, c.SoLuongTon
+        FROM ChiTietKho c
+        JOIN Kho k ON c.MaKho = k.MaKho
+        WHERE c.MaSach = %s
+        ORDER BY k.TenKho
+    """, (masach,))
+    return render_template("books/detail.html", sach=sach, ton_kho=ton_kho)

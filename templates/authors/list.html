@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% set active_menu = "authors" %}
+
+{% block title %}Tác giả{% endblock %}
+{% block page_title %}Danh sách tác giả{% endblock %}
+{% block page_subtitle %}Quản lý thông tin tác giả trong hệ thống Bookshop{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--outline" href="/">← Quay lại</a>
+  <a class="btn btn--primary" href="/authors/add">+ Thêm tác giả</a>
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã tác giả</th>
+          <th>Tên tác giả</th>
+          <th class="col-num">Số sách</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in authors %}
+        <tr>
+          <td>{{ a.matacgia }}</td>
+          <td>{{ a.tentacgia }}</td>
+          <td class="col-num">{{ a.sosach }}</td>
+          <td>
+            {% if a.trangthai %}
+              <span class="badge badge--active">Hoạt động</span>
+            {% else %}
+              <span class="badge badge--inactive">Ngừng hoạt động</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="flex gap-8">
+              <a class="btn btn--sm btn--outline" href="/authors/view/{{ a.matacgia }}">Xem</a>
+              <a class="btn btn--sm btn--edit" href="/authors/edit/{{ a.matacgia }}">Sửa</a>
+              {% if a.dangdung %}
+                {% set msg = 'Tác giả "' ~ a.tentacgia ~ '" đã được sách tham chiếu nên sẽ chuyển sang trạng thái Ngừng hoạt động. Tiếp tục?' %}
+              {% else %}
+                {% set msg = 'Bạn có chắc chắn muốn xóa tác giả "' ~ a.tentacgia ~ '" không?' %}
+              {% endif %}
+              <form method="post" action="/authors/delete/{{ a.matacgia }}"
+                    onsubmit='return confirm({{ msg|tojson }});'>
+                <button type="submit" class="btn btn--sm btn--delete">Xóa</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-state">Chưa có tác giả nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

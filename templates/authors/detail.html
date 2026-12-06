@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% set active_menu = "authors" %}
+
+{% block title %}Chi tiết tác giả{% endblock %}
+{% block page_title %}Chi tiết tác giả{% endblock %}
+{% block page_subtitle %}Thông tin tác giả và các sách liên quan{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--outline" href="/authors/">← Quay lại danh sách</a>
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+  <style>
+    .detail-card { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #fff; margin-bottom: 24px; }
+    .detail-card__head { background: #e4ecf8; padding: 12px 24px; font-size: 13px;
+      font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #1e2a47; }
+    .detail-card__body { padding: 24px; }
+    .detail-card__title { margin: 0; font-size: 22px; font-weight: 700; color: #1b2440; }
+    .detail-card__grid { display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 20px 24px; margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .detail-card__label { font-size: 12px; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; color: #7a88a6; margin-bottom: 4px; }
+    .detail-card__value { color: #1b2440; }
+    .detail-card__foot { display: flex; justify-content: flex-end; gap: 12px;
+      padding: 16px 24px; border-top: 1px solid #e2e8f0; }
+    .detail-card__foot form { margin: 0; }
+  </style>
+
+  <section class="detail-card">
+    <div class="detail-card__head">Thông tin tác giả · {{ tac_gia.matacgia }}</div>
+
+    <div class="detail-card__body">
+      <h2 class="detail-card__title">{{ tac_gia.tentacgia }}</h2>
+
+      <div class="detail-card__grid">
+        <div>
+          <div class="detail-card__label">Mã tác giả</div>
+          <div class="detail-card__value">{{ tac_gia.matacgia }}</div>
+        </div>
+        <div>
+          <div class="detail-card__label">Số lượng sách</div>
+          <div class="detail-card__value">{{ sach_list|length }} cuốn</div>
+        </div>
+        <div>
+          <div class="detail-card__label">Trạng thái</div>
+          <div class="detail-card__value">
+            {% if tac_gia.trangthai %}
+              <span class="badge badge--active">Hoạt động</span>
+            {% else %}
+              <span class="badge badge--inactive">Ngừng hoạt động</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-card__foot">
+      <a class="btn btn--edit" href="/authors/edit/{{ tac_gia.matacgia }}">Sửa tác giả</a>
+      {% if tac_gia.dangdung %}
+        {% set msg = 'Tác giả "' ~ tac_gia.tentacgia ~ '" đã được sách tham chiếu nên sẽ chuyển sang trạng thái Ngừng hoạt động. Tiếp tục?' %}
+      {% else %}
+        {% set msg = 'Bạn có chắc chắn muốn xóa tác giả "' ~ tac_gia.tentacgia ~ '" không?' %}
+      {% endif %}
+      <form method="post" action="/authors/delete/{{ tac_gia.matacgia }}"
+            onsubmit='return confirm({{ msg|tojson }});'>
+        <button type="submit" class="btn btn--delete">Xóa tác giả</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã sách</th>
+          <th>Tên sách</th>
+          <th>Thể loại</th>
+          <th>Nhà xuất bản</th>
+          <th class="col-num">Giá bán</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sach_list %}
+        <tr>
+          <td>{{ s.masach }}</td>
+          <td><a href="/books/view/{{ s.masach }}">{{ s.tensach }}</a></td>
+          <td>{{ s.tentheloai }}</td>
+          <td>{{ s.tennxb }}</td>
+          <td class="col-num">{{ "{:,.0f}".format(s.giaban).replace(",", ".") }} đ</td>
+          <td>
+            {% if s.trangthai %}
+              <span class="badge badge--active">Đang bán</span>
+            {% else %}
+              <span class="badge badge--inactive">Ngừng bán</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">Tác giả này chưa có sách nào trong hệ thống.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set active_menu = "categories" %}
+
+{% block title %}{{ "Sửa thể loại" if che_do_sua else "Thêm thể loại" }}{% endblock %}
+{% block page_title %}{{ "Sửa thông tin thể loại" if che_do_sua else "Thêm thể loại mới" }}{% endblock %}
+{% block page_subtitle %}{{ "Cập nhật thông tin thể loại" if che_do_sua else "Nhập tên thể loại cần thêm vào hệ thống" }}{% endblock %}
+
+{% block content %}
+  <style>
+    .catalog-form { max-width: 520px; }
+    .catalog-form .field { margin-bottom: 16px; }
+    .catalog-form label { display: block; font-weight: 600; margin-bottom: 6px; }
+    .catalog-form input, .catalog-form select {
+      width: 100%; padding: 10px 12px; font-size: 15px;
+      border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;
+    }
+    .catalog-form .error-box {
+      background: #fde8e8; color: #b42318; padding: 10px 14px;
+      border-radius: 8px; margin-bottom: 16px;
+    }
+    .catalog-form .actions { display: flex; gap: 8px; margin-top: 8px; }
+  </style>
+
+  <form class="catalog-form" method="post" action="{{ form_action }}">
+    {% if loi %}
+      <div class="error-box">{{ loi }}</div>
+    {% endif %}
+
+    <div class="field">
+      <label for="tentheloai">Tên thể loại</label>
+      <input type="text" id="tentheloai" name="tentheloai" maxlength="200"
+             value="{{ form.get('tentheloai', '') }}" placeholder="Nhập tên thể loại..." required>
+    </div>
+
+    {% if che_do_sua %}
+    <div class="field">
+      <label for="trangthai">Trạng thái</label>
+      <select id="trangthai" name="trangthai">
+        <option value="1" {% if form.get('trangthai') != '0' %}selected{% endif %}>Hoạt động</option>
+        <option value="0" {% if form.get('trangthai') == '0' %}selected{% endif %}>Ngừng hoạt động</option>
+      </select>
+    </div>
+    {% endif %}
+
+    <div class="actions">
+      <button type="submit" class="btn btn--primary">{{ "Lưu thay đổi" if che_do_sua else "Lưu thể loại" }}</button>
+      <a class="btn btn--outline" href="/categories/">Hủy</a>
+    </div>
+  </form>
+{% endblock %}

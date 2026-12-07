@@ -22,6 +22,12 @@
 #}
 
 {% block content %}
+  {% if q %}
+    <p style="margin: 0 0 12px;">
+      Tìm thấy {{ books|length }} kết quả cho "<strong>{{ q }}</strong>".
+      <a href="/books/">Xóa tìm kiếm</a>
+    </p>
+  {% endif %}
   <div class="table-wrap">
     <table class="table">
       <thead>

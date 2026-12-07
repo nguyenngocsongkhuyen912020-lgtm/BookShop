@@ -59,7 +59,9 @@ def _doc_form(form):
 
 @books_bp.route("/")
 def list_page():
-    books = query_all("""
+    q = request.args.get("q", "").strip()
+
+    sql = """
         SELECT s.MaSach, s.TenSach, tg.TenTacGia, tl.TenTheLoai,
                nxb.TenNXB, s.GiaBan, s.TrangThai,
                (EXISTS (SELECT 1 FROM CTPhieuNhap x WHERE x.MaSach = s.MaSach)
@@ -70,9 +72,22 @@ def list_page():
         JOIN TacGia tg ON s.MaTacGia = tg.MaTacGia
         JOIN TheLoai tl ON s.MaTheLoai = tl.MaTheLoai
         JOIN NhaXuatBan nxb ON s.MaNXB = nxb.MaNXB
-        ORDER BY s.MaSach
-    """)
-    return render_template("books/list.html", books=books)
+    """
+    params = None
+
+    if q:
+        # Escape các ký tự đặc biệt của LIKE để người dùng gõ % hay _ vẫn tìm đúng
+        mau = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        sql += """
+            WHERE (s.TenSach ILIKE %s OR tg.TenTacGia ILIKE %s
+                   OR tl.TenTheLoai ILIKE %s OR nxb.TenNXB ILIKE %s
+                   OR s.MaSach::text = %s)
+        """
+        params = (mau, mau, mau, mau, q)
+
+    sql += " ORDER BY s.MaSach"
+    books = query_all(sql, params)
+    return render_template("books/list.html", books=books, q=q)
 
 
 @books_bp.route("/add", methods=["GET", "POST"])

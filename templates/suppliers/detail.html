@@ -1,0 +1,1302 @@
+
+{% extends "base.html" %}
+
+{% block title %}Chi tiết nhà cung cấp{% endblock %}
+
+{% block content %}
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese");
+
+/* =========================================================
+   SUPPLIERS - DETAIL PAGE
+   Theme: Light Blue + Navy
+========================================================= */
+
+.suppliers-page {
+    --sup-primary: #2b4ca0;
+    --sup-primary-hover: #213c80;
+    --sup-navy: #1f2a44;
+    --sup-muted: #6b7690;
+    --sup-border: #e6eaf2;
+    --sup-head-bg: #e4ebf8;
+    --sup-row-hover: #f6f8fc;
+    --sup-radius: 12px;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 clamp(12px, 2vw, 28px) 2rem;
+
+    color: var(--sup-navy);
+    background: #fff;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+
+    overflow-x: hidden;
+}
+
+.suppliers-page *,
+.suppliers-page *::before,
+.suppliers-page *::after {
+    box-sizing: border-box;
+}
+
+.suppliers-page.container-fluid {
+    padding-top: 0.25rem !important;
+    margin-top: -1.5rem !important;
+}
+
+body:has(.suppliers-page) {
+    background: #eef1f7;
+    overflow-x: hidden;
+}
+
+/* =========================================================
+   1. PAGE HEADER
+========================================================= */
+
+.suppliers-page > .d-flex.justify-content-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 0.6rem !important;
+}
+
+.suppliers-page h3 {
+    margin: 0 0 0.1rem;
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--sup-navy);
+}
+
+.suppliers-page .text-muted {
+    color: var(--sup-muted) !important;
+}
+
+/* =========================================================
+   2. CARD
+========================================================= */
+
+.suppliers-page .card {
+    width: 100%;
+    min-width: 0;
+    background: #fff;
+    border: 1px solid var(--sup-border);
+    border-radius: var(--sup-radius);
+    box-shadow: 0 2px 10px rgba(30, 42, 74, 0.04);
+    overflow: hidden;
+}
+
+.suppliers-page .card-body {
+    padding: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+/* =========================================================
+   3. SUPPLIER INFORMATION
+   Bố cục 3 cột x 2 hàng
+========================================================= */
+
+.suppliers-page .card-body > .row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 2.5rem;
+    row-gap: 1.5rem;
+    margin: 0;
+}
+
+.suppliers-page .card-body > .row > div {
+    width: 100%;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0.2rem 0;
+
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--sup-navy);
+
+    overflow-wrap: anywhere;
+}
+
+.suppliers-page .card-body > .row > div strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 650;
+    color: var(--sup-muted);
+}
+
+/* Badge */
+
+.suppliers-page .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+
+    border: 1px solid transparent;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.suppliers-page .badge.bg-success {
+    color: #2c7a4b !important;
+    background: #e4f5ea !important;
+    border-color: #b7e1c5;
+}
+
+.suppliers-page .badge.bg-secondary {
+    color: #6b7385 !important;
+    background: #eceef2 !important;
+    border-color: #d5d9e1;
+}
+
+/* =========================================================
+   4. BUTTONS
+========================================================= */
+
+.suppliers-page .btn,
+.supplier-dialog .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0.55rem 1.15rem;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+
+    white-space: nowrap;
+    text-decoration: none;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+
+    transition: background-color 0.15s ease,
+                color 0.15s ease,
+                border-color 0.15s ease;
+}
+
+.suppliers-page .btn:focus-visible,
+.supplier-dialog .btn:focus-visible {
+    outline: 2px solid var(--sup-primary);
+    outline-offset: 2px;
+}
+
+.suppliers-page .btn-primary,
+.supplier-dialog .btn-primary {
+    color: #fff;
+    background: var(--sup-primary);
+    border-color: var(--sup-primary);
+}
+
+.suppliers-page .btn-primary:hover,
+.supplier-dialog .btn-primary:hover {
+    color: #fff;
+    background: var(--sup-primary-hover);
+    border-color: var(--sup-primary-hover);
+}
+
+.suppliers-page > .d-flex.justify-content-between > .btn {
+    flex: 0 0 auto;
+    min-width: 115px;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+}
+
+/* =========================================================
+   5. EDIT DIALOG
+========================================================= */
+
+.supplier-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-width: 560px;
+    max-height: calc(100vh - 32px);
+
+    margin: auto;
+    padding: 0;
+
+    border: 1px solid #e6eaf2;
+    border-radius: 14px;
+
+    background: #fff;
+    color: var(--sup-navy);
+
+    box-shadow: 0 20px 55px rgba(30, 42, 74, 0.20);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    font-family: "Inter", system-ui, sans-serif;
+}
+
+.supplier-dialog[open] {
+    display: block;
+}
+
+.supplier-dialog::backdrop {
+    background: rgba(30, 42, 74, 0.48);
+    backdrop-filter: blur(2px);
+}
+
+/* Header */
+
+.supplier-dialog__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    min-height: 64px;
+    padding: 1rem 1.6rem;
+
+    background: #eaf0fb;
+    border-bottom: 1px solid #e1e8f5;
+}
+
+.supplier-dialog__header h5 {
+    margin: 0;
+    color: var(--sup-navy);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.supplier-dialog__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+
+    border: 0;
+    border-radius: 8px;
+
+    background: transparent;
+    color: #65718a;
+
+    font-size: 1.6rem;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.supplier-dialog__close:hover {
+    background: #dce5f5;
+    color: var(--sup-navy);
+}
+
+/* Form */
+
+.supplier-dialog form {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+/* Body */
+
+.supplier-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: 1.6rem 1.7rem 1.4rem;
+}
+
+.supplier-dialog__body .mb-3 {
+    width: 100%;
+    margin: 0 !important;
+}
+
+.supplier-dialog .form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+
+    color: #34415f;
+    font-size: 0.86rem;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.supplier-dialog .form-control {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.7rem 0.9rem;
+
+    border: 1px solid #d8dfeb;
+    border-radius: 8px;
+
+    color: var(--sup-navy);
+    background: #fff;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.5;
+
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.supplier-dialog textarea.form-control {
+    min-height: 82px;
+    resize: vertical;
+}
+
+.supplier-dialog .form-control::placeholder {
+    color: #a0a9ba;
+    font-size: 0.85rem;
+}
+
+.supplier-dialog .form-control:hover {
+    border-color: #b8c5da;
+}
+
+.supplier-dialog .form-control:focus {
+    border-color: var(--sup-primary);
+    box-shadow: 0 0 0 3px rgba(43, 76, 160, 0.10);
+    outline: none;
+}
+
+/* Validation */
+
+.supplier-dialog .validation-error {
+    display: block;
+    margin-top: 0.4rem;
+    color: #dc3545;
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+/* Footer */
+
+.supplier-dialog .supplier-dialog__footer {
+    display: flex !important;
+    justify-content: flex-end;
+    align-items: center;
+
+    gap: 0.75rem;
+    width: 100%;
+    padding: 1.1rem 1.7rem;
+
+    border-top: 1px solid #e9edf4;
+    background: #fafbfd;
+}
+
+.supplier-dialog .supplier-dialog__footer .btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 108px;
+    min-height: 41px;
+    padding: 0.6rem 1.2rem;
+
+    border-radius: 8px;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.supplier-dialog .btn-secondary {
+    color: #596579 !important;
+    background: #fff !important;
+    border: 1px solid #d5dce8 !important;
+}
+
+.supplier-dialog .btn-secondary:hover {
+    color: var(--sup-navy) !important;
+    background: #f0f3f8 !important;
+    border-color: #bdc8d9 !important;
+}
+
+.supplier-dialog .supplier-dialog__footer .btn-primary {
+    color: #fff !important;
+    background: #2b4ca0 !important;
+    border: 1px solid #2b4ca0 !important;
+}
+
+.supplier-dialog .supplier-dialog__footer .btn-primary:hover {
+    background: #213c80 !important;
+    border-color: #213c80 !important;
+}
+
+/* =========================================================
+   6. RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+    .suppliers-page .card-body > .row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1.5rem;
+    }
+
+    .supplier-dialog {
+        width: calc(100vw - 28px);
+        max-height: calc(100vh - 28px);
+    }
+
+    .supplier-dialog__header {
+        padding: 0.9rem 1.2rem;
+    }
+
+    .supplier-dialog__body {
+        gap: 1rem;
+        padding: 1.2rem;
+    }
+
+    .supplier-dialog .supplier-dialog__footer {
+        padding: 1rem 1.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .suppliers-page .card-body > .row {
+        grid-template-columns: 1fr;
+        row-gap: 1rem;
+    }
+
+    .supplier-dialog {
+        width: calc(100vw - 20px);
+    }
+
+    .supplier-dialog__header {
+        padding: 0.85rem 1rem;
+    }
+
+    .supplier-dialog__body {
+        padding: 1rem;
+    }
+
+    .supplier-dialog .supplier-dialog__footer {
+        padding: 0.9rem 1rem;
+        gap: 0.6rem;
+    }
+
+    .supplier-dialog .supplier-dialog__footer .btn {
+        flex: 1;
+        min-width: 0;
+    }
+}
+/* ===== LỊCH SỬ PHIẾU NHẬP ===== */
+
+.supplier-history {
+    margin-top: 28px;
+}
+
+/* ---------- Tiêu đề khu vực ---------- */
+
+.history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.history-header h4 {
+    margin: 0 0 3px;
+    color: #183b63;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.history-header p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+.history-count {
+    padding: 6px 14px;
+    color: #2864a5;
+    background: #e8f2ff;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Card phiếu nhập ---------- */
+
+.receipt-card {
+    margin-bottom: 12px;
+    background: #fff;
+    border: 1px solid #e2eaf2;
+    border-radius: 12px;
+    box-shadow: 0 1px 6px rgba(30, 42, 74, 0.04);
+    overflow: hidden;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.receipt-card:hover {
+    border-color: #c9d7ec;
+    box-shadow: 0 4px 14px rgba(30, 42, 74, 0.08);
+}
+
+/* ---------- Header phiếu ---------- */
+
+.receipt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px 8px;
+}
+
+.receipt-header h5 {
+    margin: 0 0 2px;
+    color: #183b63;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.receipt-header span {
+    color: #718096;
+    font-size: 12.5px;
+}
+
+/* ---------- Nút xem sách ---------- */
+
+.receipt-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+
+    color: #2864a5;
+    background: #f4f8fd;
+    border: 1px solid #cbdcf0;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+
+    transition: background-color 0.15s ease;
+}
+
+.receipt-toggle:hover {
+    background: #e5effc;
+}
+
+.receipt-toggle span {
+    color: inherit;
+    font-size: 13px;
+}
+
+/* Mũi tên chevron */
+.receipt-toggle .chevron {
+    width: 7px;
+    height: 7px;
+    margin: -3px 2px 0 0;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    border-radius: 1px;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.receipt-toggle.is-open .chevron {
+    margin-top: 3px;
+    transform: rotate(-135deg);
+}
+
+/* ---------- Tóm tắt phiếu ---------- */
+
+.receipt-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 18px 14px;
+    background: #fff;
+}
+
+.receipt-summary div {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 12px;
+
+    background: #f6f8fc;
+    border: 1px solid #e6ecf4;
+    border-radius: 999px;
+}
+
+.receipt-summary small {
+    color: #718096;
+    font-size: 12px;
+}
+
+.receipt-summary strong {
+    color: #263f5c;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Tổng tiền: chip cuối, nổi bật, nằm bên phải */
+.receipt-summary div:last-child {
+    margin-left: auto;
+    padding: 5px 14px;
+    background: #e8f2ff;
+    border-color: #cfe0f7;
+}
+
+.receipt-summary div:last-child strong,
+.receipt-summary .receipt-total {
+    color: #176bba;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* ---------- Chi tiết sách ---------- */
+
+.receipt-books {
+    padding: 6px 18px 14px;
+    background: #fbfcff;
+    border-top: 1px dashed #dbe4f0;
+}
+
+.receipt-table {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 13px;
+    border-collapse: collapse;
+}
+
+.receipt-table thead th {
+    padding: 10px 12px;
+    color: #718096;
+    background: transparent;
+    border-bottom: 1px solid #e6ecf4;
+
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.receipt-table tbody td {
+    padding: 10px 12px;
+    color: #40546a;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f3f8;
+}
+
+.receipt-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.receipt-table tbody tr:hover {
+    background: #f4f8fe;
+}
+
+/* Cột mã sách: mờ */
+.receipt-table th:nth-child(1),
+.receipt-table td:nth-child(1) {
+    width: 76px;
+    color: #8a96ab;
+}
+
+/* Cột số lượng, đơn giá, thành tiền: căn phải */
+.receipt-table th:nth-child(n+3),
+.receipt-table td:nth-child(n+3) {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* ---------- Trạng thái trống ---------- */
+
+.empty-receipts,
+.empty-books {
+    padding: 22px;
+    color: #718096;
+    text-align: center;
+    background: #f7faff;
+    border: 1px dashed #d5dce8;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.empty-receipts p,
+.empty-books {
+    margin-bottom: 0;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 768px) {
+    .history-header {
+        align-items: flex-start;
+    }
+
+    .receipt-summary div:last-child {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .receipt-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .receipt-toggle {
+        justify-content: center;
+    }
+
+    .receipt-summary div:last-child {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+/* Tiêu đề khung thông tin */
+.suppliers-page .supplier-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+}
+
+.suppliers-page .supplier-info-header h4 {
+    margin: 0;
+    color: var(--sup-navy);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+</style>
+
+<div class="container-fluid py-4 suppliers-page">
+
+    <!-- Tiêu đề chính của trang -->
+    <div class="mb-4">
+        <h3>Chi tiết nhà cung cấp</h3>
+    </div>
+    <!-- Thông tin nhà cung cấp -->
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <!-- Tiêu đề và nút chỉnh sửa -->
+            <div class="supplier-info-header">
+                <h4>Thông tin nhà cung cấp</h4>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="document.getElementById('editSupplierDialog').showModal()">
+                    Chỉnh sửa
+                </button>
+            </div>
+
+            <!-- Nội dung thông tin -->
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <strong>Mã nhà cung cấp:</strong>
+                    {{ supplier.mancc }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Tên nhà cung cấp:</strong>
+                    {{ supplier.tenncc }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Số điện thoại:</strong>
+                    {{ supplier.sodienthoai or '-' }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Email:</strong>
+                    {{ supplier.email or '-' }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Địa chỉ:</strong>
+                    {{ supplier.diachi or '-' }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Số phiếu nhập:</strong>
+                    {{ supplier.sophieunhap }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Trạng thái:</strong>
+
+                    {% if supplier.trangthai %}
+                        <span class="badge bg-success">Hoạt động</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Ngừng hoạt động</span>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+<!-- LỊCH SỬ PHIẾU NHẬP -->
+<div class="supplier-history">
+
+    <div class="history-header">
+        <div>
+            <h4>Lịch sử phiếu nhập</h4>
+            <p>Danh sách các phiếu nhập hàng từ nhà cung cấp này</p>
+        </div>
+
+        <span class="history-count">
+            {{ receipts|length }} phiếu nhập
+        </span>
+    </div>
+
+    {% if receipts %}
+        {% for receipt in receipts %}
+        <div class="receipt-card">
+
+            <!-- Thông tin phiếu nhập -->
+            <div class="receipt-header">
+                <div>
+                    <h5>Phiếu nhập #{{ receipt.maphieunhap }}</h5>
+                    <span>
+                        {{ receipt.ngaynhap.strftime('%d/%m/%Y %H:%M')
+                           if receipt.ngaynhap else '' }}
+                    </span>
+                </div>
+
+                <button type="button"
+                    class="receipt-toggle"
+                    onclick="toggleReceipt('receipt-{{ receipt.maphieunhap }}', this)">
+                    <span class="toggle-text">Xem sách</span>
+                    <span class="chevron"></span>
+                </button>
+            </div>
+
+            <!-- Thông tin tổng quan -->
+            <div class="receipt-summary">
+                <div>
+                    <small>Kho nhận</small>
+                    <strong>{{ receipt.tenkho }}</strong>
+                </div>
+
+                <div>
+                    <small>Số loại sách</small>
+                    <strong>{{ receipt.sosach }}</strong>
+                </div>
+
+                <div>
+                    <small>Tổng số lượng</small>
+                    <strong>{{ receipt.tongsoluong }}</strong>
+                </div>
+
+                <div>
+                    <small>Tổng tiền nhập</small>
+                    <strong class="receipt-total">
+                        {{ "{:,.0f}".format(receipt.tongtien) }} đ
+                    </strong>
+                </div>
+            </div>
+
+            <!-- Chi tiết sách -->
+            <div class="receipt-books"
+                 id="receipt-{{ receipt.maphieunhap }}"
+                 hidden>
+
+                {% if receipt.sachs %}
+                <div class="table-responsive">
+                    <table class="table receipt-table">
+                        <thead>
+                            <tr>
+                                <th>Mã sách</th>
+                                <th>Tên sách</th>
+                                <th>Số lượng</th>
+                                <th>Đơn giá nhập</th>
+                                <th>Thành tiền</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for book in receipt.sachs %}
+                            <tr>
+                                <td>#{{ book.masach }}</td>
+                                <td>{{ book.tensach }}</td>
+                                <td>{{ book.soluong }}</td>
+                                <td>
+                                    {{ "{:,.0f}".format(book.dongianhap) }} đ
+                                </td>
+                                <td>
+                                    <strong>
+                                        {{ "{:,.0f}".format(book.thanhtien) }} đ
+                                    </strong>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="empty-books">
+                        Phiếu nhập này chưa có sách chi tiết.
+                    </p>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="empty-receipts">
+            <p>Nhà cung cấp chưa có phiếu nhập nào.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+function toggleReceipt(id, button) {
+    const content = document.getElementById(id);
+    const isOpen = !content.hidden;
+
+    content.hidden = isOpen;
+
+    button.classList.toggle('is-open', !isOpen);
+
+    button.querySelector('.toggle-text').textContent =
+        isOpen ? 'Xem sách' : 'Thu gọn';
+}
+</script>
+
+</div>
+
+<!-- =========================================================
+     MODAL CHỈNH SỬA NHÀ CUNG CẤP
+========================================================= -->
+
+<dialog id="editSupplierDialog" class="supplier-dialog">
+
+    <div class="supplier-dialog__header">
+        <h5>Cập nhật nhà cung cấp</h5>
+
+        <button type="button"
+                class="supplier-dialog__close"
+                onclick="document.getElementById('editSupplierDialog').close()">
+            &times;
+        </button>
+    </div>
+
+    <form method="POST"
+        action="{{ url_for(
+            'suppliers.edit_page',
+            supplier_id=supplier.mancc,
+            from_detail=1
+        ) }}">
+        <div class="supplier-dialog__body">
+
+            <!-- Tên nhà cung cấp -->
+            <div class="mb-3">
+                <label class="form-label" for="supplierName">
+                    Tên nhà cung cấp *
+                </label>
+
+                <input type="text"
+                       id="supplierName"
+                       name="TenNCC"
+                       class="form-control"
+                       value="{{ supplier.tenncc }}"
+                       maxlength="170"
+                       required
+                       placeholder="Nhập tên nhà cung cấp">
+            </div>
+
+            <!-- Số điện thoại -->
+            <div class="mb-3">
+                <label class="form-label" for="supplierPhone">
+                    Số điện thoại
+                </label>
+
+                <input type="tel"
+                       id="supplierPhone"
+                       name="SoDienThoai"
+                       class="form-control"
+                       value="{{ supplier.sodienthoai or '' }}"
+                       maxlength="10"
+                       pattern="0[0-9]{9}"
+                       inputmode="numeric"
+                       title="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0."
+                       placeholder="Nhập số điện thoại">
+
+                <small id="phoneError"
+                       class="validation-error"
+                       style="display:none">
+                </small>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label" for="supplierEmail">
+                    Email
+                </label>
+
+                <input type="email"
+                       id="supplierEmail"
+                       name="Email"
+                       class="form-control"
+                       value="{{ supplier.email or '' }}"
+                       maxlength="100"
+                       placeholder="example@gmail.com">
+            </div>
+
+            <!-- Tỉnh/thành phố -->
+            <div class="mb-3">
+                <label class="form-label" for="supplierProvince">
+                    Tỉnh/Thành phố
+                </label>
+
+                <input type="text"
+                       id="supplierProvince"
+                       class="form-control"
+                       list="vietnamProvinces"
+                       placeholder="Nhập tên tỉnh/thành phố..."
+                       autocomplete="off">
+
+                <datalist id="vietnamProvinces">
+                    <option value="An Giang">
+                    <option value="Bắc Ninh">
+                    <option value="Cà Mau">
+                    <option value="Cao Bằng">
+                    <option value="Đắk Lắk">
+                    <option value="Điện Biên">
+                    <option value="Đồng Nai">
+                    <option value="Đồng Tháp">
+                    <option value="Gia Lai">
+                    <option value="Hà Nội">
+                    <option value="Hà Tĩnh">
+                    <option value="Hải Phòng">
+                    <option value="Hưng Yên">
+                    <option value="Khánh Hòa">
+                    <option value="Lai Châu">
+                    <option value="Lâm Đồng">
+                    <option value="Lạng Sơn">
+                    <option value="Lào Cai">
+                    <option value="Nghệ An">
+                    <option value="Ninh Bình">
+                    <option value="Phú Thọ">
+                    <option value="Quảng Ngãi">
+                    <option value="Quảng Ninh">
+                    <option value="Quảng Trị">
+                    <option value="Sơn La">
+                    <option value="Tây Ninh">
+                    <option value="Thái Nguyên">
+                    <option value="Thanh Hóa">
+                    <option value="Thành phố Đà Nẵng">
+                    <option value="Thành phố Cần Thơ">
+                    <option value="Thành phố Huế">
+                    <option value="Thành phố Hồ Chí Minh">
+                    <option value="Tuyên Quang">
+                    <option value="Vĩnh Long">
+                </datalist>
+            </div>
+
+            <!-- Địa chỉ cụ thể -->
+            <div class="mb-3">
+                <label class="form-label" for="supplierAddressDetail">
+                    Địa chỉ cụ thể
+                </label>
+
+                <textarea id="supplierAddressDetail"
+                          class="form-control"
+                          rows="2"
+                          maxlength="200"
+                          placeholder="Số nhà, tên đường, phường/xã..."></textarea>
+            </div>
+
+            <!-- Địa chỉ gửi về Flask -->
+            <input type="hidden"
+                   id="supplierAddress"
+                   name="DiaChi"
+                   value="{{ supplier.diachi or '' }}">
+
+        </div>
+
+        <!-- Footer -->
+        <div class="supplier-dialog__footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    onclick="document.getElementById('editSupplierDialog').close()">
+                Hủy
+            </button>
+
+            <button type="submit" class="btn btn-primary">
+                Cập nhật
+            </button>
+
+        </div>
+
+    </form>
+</dialog>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const supplierDialog = document.getElementById("editSupplierDialog");
+
+    const phoneInput = document.getElementById("supplierPhone");
+    const phoneError = document.getElementById("phoneError");
+
+    const emailInput = document.getElementById("supplierEmail");
+
+    const provinceInput = document.getElementById("supplierProvince");
+    const detailInput = document.getElementById("supplierAddressDetail");
+    const addressInput = document.getElementById("supplierAddress");
+
+    const form = addressInput?.closest("form");
+
+    if (!supplierDialog || !form) return;
+
+    // Đóng modal khi nhấn ra ngoài
+    supplierDialog.addEventListener("click", function (event) {
+        if (event.target === supplierDialog) {
+            supplierDialog.close();
+        }
+    });
+
+    // Danh sách tỉnh/thành phố
+    const provinces = Array.from(
+        document.querySelectorAll("#vietnamProvinces option")
+    ).map(option => option.value);
+
+    // Tách địa chỉ đã lưu thành tỉnh và địa chỉ cụ thể
+    const currentAddress = addressInput.value.trim();
+
+    if (currentAddress) {
+        const matchedProvince = provinces.find(province =>
+            currentAddress.endsWith(", " + province)
+        );
+
+        if (matchedProvince) {
+            provinceInput.value = matchedProvince;
+
+            detailInput.value = currentAddress
+                .slice(0, -(matchedProvince.length + 2))
+                .trim();
+        } else {
+            detailInput.value = currentAddress;
+        }
+    }
+
+    // Kiểm tra số điện thoại
+    function validatePhone() {
+        const phone = phoneInput.value.trim();
+
+        if (phone === "") {
+            phoneError.style.display = "none";
+            phoneError.textContent = "";
+            phoneInput.setCustomValidity("");
+            return true;
+        }
+
+        if (!/^0[0-9]{9}$/.test(phone)) {
+            phoneError.textContent =
+                "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.";
+
+            phoneError.style.display = "block";
+            phoneInput.setCustomValidity("Số điện thoại không hợp lệ.");
+
+            return false;
+        }
+
+        phoneError.style.display = "none";
+        phoneError.textContent = "";
+        phoneInput.setCustomValidity("");
+
+        return true;
+    }
+
+    // Chỉ cho phép nhập số điện thoại
+    phoneInput.addEventListener("input", function () {
+        this.value = this.value
+            .replace(/[^0-9]/g, "")
+            .slice(0, 10);
+
+        validatePhone();
+    });
+
+    // Kiểm tra dữ liệu trước khi gửi form
+    form.addEventListener("submit", function (event) {
+
+        // Kiểm tra số điện thoại
+        if (!validatePhone()) {
+            event.preventDefault();
+            phoneInput.reportValidity();
+            return;
+        }
+
+        // Kiểm tra email
+        if (emailInput.value.trim() !== "" && !emailInput.validity.valid) {
+            event.preventDefault();
+            emailInput.reportValidity();
+            return;
+        }
+
+        const province = provinceInput.value.trim();
+        const detail = detailInput.value.trim();
+
+        // Kiểm tra tỉnh/thành phố
+        if (province && !provinces.includes(province)) {
+            event.preventDefault();
+
+            alert("Vui lòng chọn tỉnh/thành phố trong danh sách gợi ý.");
+
+            provinceInput.focus();
+            return;
+        }
+
+        // Ghép địa chỉ
+        const fullAddress = [detail, province]
+            .filter(Boolean)
+            .join(", ");
+
+        // Kiểm tra độ dài địa chỉ
+        if (fullAddress.length > 200) {
+            event.preventDefault();
+
+            alert("Địa chỉ không được vượt quá 200 ký tự.");
+
+            detailInput.focus();
+            return;
+        }
+
+        // Gán địa chỉ hoàn chỉnh vào trường DiaChi
+        addressInput.value = fullAddress;
+    });
+
+});
+</script>
+
+{% endblock %}

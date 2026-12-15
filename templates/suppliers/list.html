@@ -1,0 +1,1239 @@
+
+{% extends "base.html" %}
+
+{% block title %}Quản lý nhà cung cấp{% endblock %}
+
+{% block content %}
+
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese");
+
+/* =========================================================
+   TỔNG THỂ
+========================================================= */
+
+body:has(.suppliers-page) {
+    background: #eef1f7;
+    overflow-x: hidden;
+}
+
+.suppliers-page {
+    --sp-ink: #1f2a44;
+    --sp-ink-soft: #6b7690;
+    --sp-line: #e6eaf2;
+    --sp-accent: #2b4ca0;
+    --sp-accent-dark: #213c80;
+    --sp-head-bg: #e4ebf8;
+    --sp-head-text: #2a3b63;
+    --sp-hover: #f6f8fc;
+
+    --sp-edit-bg: #e3ecfb;
+    --sp-edit-text: #2b55a8;
+
+    --sp-del-bg: #fdeaea;
+    --sp-del-text: #c0392b;
+
+    --sp-ok-bg: #e4f5ea;
+    --sp-ok-text: #2c7a4b;
+    --sp-ok-line: #b7e1c5;
+
+    --sp-off-bg: #eceef2;
+    --sp-off-text: #6b7385;
+    --sp-off-line: #d5d9e1;
+
+    --sp-font: "Inter", system-ui, sans-serif;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 clamp(12px, 2vw, 28px) 2rem;
+
+    background: #fff;
+    font-family: var(--sp-font);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--sp-ink);
+
+    overflow-x: hidden;
+}
+
+.suppliers-page *,
+.suppliers-page *::before,
+.suppliers-page *::after {
+    box-sizing: border-box;
+}
+
+.suppliers-page.container-fluid {
+    padding-top: 0.25rem !important;
+    margin-top: -1.5rem !important;
+}
+
+/* =========================================================
+   TIÊU ĐỀ
+========================================================= */
+
+.suppliers-page h3 {
+    margin: 0 0 0.1rem;
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+}
+
+.suppliers-page .mb-4 {
+    margin-bottom: 0.6rem !important;
+}
+
+.suppliers-page .text-muted {
+    color: var(--sp-ink-soft);
+}
+
+/* =========================================================
+   NÚT CHUNG
+========================================================= */
+
+.suppliers-page .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0.7rem 1.4rem;
+
+    font-family: var(--sp-font);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.3;
+
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.suppliers-page .btn:focus-visible {
+    outline: 2px solid var(--sp-accent);
+    outline-offset: 2px;
+}
+
+/* Thêm */
+
+.suppliers-page .btn-primary {
+    color: #fff;
+    background: var(--sp-accent);
+    border-color: var(--sp-accent);
+}
+
+.suppliers-page .btn-primary:hover {
+    color: #fff;
+    background: var(--sp-accent-dark);
+    border-color: var(--sp-accent-dark);
+}
+
+/* Nút nhỏ */
+
+.suppliers-page .btn-sm {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.8rem;
+    border-radius: 6px;
+}
+
+/* Chi tiết và sửa */
+
+.suppliers-page .btn-info,
+.suppliers-page .btn-warning {
+    color: var(--sp-edit-text);
+    background: var(--sp-edit-bg);
+    border-color: var(--sp-edit-bg);
+}
+
+.suppliers-page .btn-info:hover,
+.suppliers-page .btn-warning:hover {
+    color: #fff;
+    background: var(--sp-edit-text);
+    border-color: var(--sp-edit-text);
+}
+
+/* Xóa */
+
+.suppliers-page .btn-danger {
+    color: var(--sp-del-text);
+    background: var(--sp-del-bg);
+    border-color: var(--sp-del-bg);
+}
+
+.suppliers-page .btn-danger:hover {
+    color: #fff;
+    background: var(--sp-del-text);
+    border-color: var(--sp-del-text);
+}
+
+/* Kích hoạt */
+
+.suppliers-page .btn-success {
+    color: var(--sp-ok-text);
+    background: var(--sp-ok-bg);
+    border-color: var(--sp-ok-bg);
+}
+
+.suppliers-page .btn-success:hover {
+    color: #fff;
+    background: var(--sp-ok-text);
+    border-color: var(--sp-ok-text);
+}
+
+/* =========================================================
+   THANH CÔNG CỤ
+========================================================= */
+
+.suppliers-page .sp-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 0.6rem;
+}
+
+.suppliers-page .sp-toolbar .btn-add {
+    flex: 0 0 auto;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+}
+
+/* =========================================================
+   TÌM KIẾM
+========================================================= */
+
+.suppliers-page .sp-search {
+    display: flex;
+    align-items: center;
+
+    flex: 1 1 auto;
+    gap: 8px;
+
+    width: 100%;
+    max-width: 620px;
+    min-width: 0;
+    margin: 0;
+}
+
+.suppliers-page .sp-search-box {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 38px;
+
+    background: #fff;
+    border: 1px solid var(--sp-line);
+    border-radius: 8px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.suppliers-page .sp-search-box:focus-within {
+    border-color: var(--sp-accent);
+    box-shadow: 0 0 0 2px rgba(43, 76, 160, 0.12);
+}
+
+.suppliers-page .sp-search-box .form-control {
+    display: block;
+
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+
+    margin: 0;
+    padding: 0 38px 0 12px;
+
+    font-family: var(--sp-font);
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--sp-ink);
+
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+
+    outline: none;
+    box-shadow: none;
+}
+
+.suppliers-page .sp-search-box .form-control:focus {
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+
+.suppliers-page .sp-search-box .form-control::placeholder {
+    color: #8b93a8;
+    opacity: 1;
+}
+
+/* Nút xóa từ khóa */
+
+.suppliers-page .sp-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 25px;
+    height: 25px;
+    padding: 0;
+
+    color: #8992a6;
+    font-family: Arial, sans-serif;
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1;
+
+    text-decoration: none;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.suppliers-page .sp-search-clear:hover {
+    color: #c0392b;
+    background: #fdeaea;
+}
+
+/* Nút tìm kiếm */
+
+.suppliers-page .sp-search .sp-search-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 auto;
+    height: 38px;
+    padding: 0 17px;
+
+    font-family: var(--sp-font);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1;
+
+    color: #fff;
+    background: var(--sp-accent);
+    border: 1px solid var(--sp-accent);
+    border-radius: 8px;
+
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.suppliers-page .sp-search .sp-search-btn:hover {
+    color: #fff;
+    background: var(--sp-accent-dark);
+    border-color: var(--sp-accent-dark);
+}
+
+/* =========================================================
+   THÔNG BÁO
+========================================================= */
+
+.suppliers-page .alert {
+    margin: 0 0 1rem;
+    padding: 0.8rem 1rem;
+
+    font-size: 0.92rem;
+
+    border: 0;
+    border-left: 4px solid currentColor;
+    border-radius: 8px;
+}
+
+.suppliers-page .alert-success {
+    background: var(--sp-ok-bg);
+    color: #1f5c3a;
+}
+
+.suppliers-page .alert-danger {
+    background: var(--sp-del-bg);
+    color: #9b2c20;
+}
+
+.suppliers-page .alert-warning {
+    background: #fdf3dc;
+    color: #7a5a12;
+}
+
+.suppliers-page .alert-info {
+    background: var(--sp-head-bg);
+    color: var(--sp-head-text);
+}
+
+/* =========================================================
+   BẢNG NHÀ CUNG CẤP
+========================================================= */
+
+.suppliers-page .card {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.suppliers-page .table-responsive {
+    width: 100%;
+    overflow: visible;
+}
+
+.suppliers-page .table {
+    width: 100%;
+    table-layout: auto;
+
+    margin: 0;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    background: transparent;
+    font-size: clamp(0.8rem, 0.95vw, 0.9rem);
+}
+
+.suppliers-page .table th,
+.suppliers-page .table td {
+    white-space: nowrap;
+}
+
+/* Tên, số điện thoại và email được xuống dòng */
+
+.suppliers-page .table th:nth-child(2),
+.suppliers-page .table td:nth-child(2),
+.suppliers-page .table th:nth-child(3),
+.suppliers-page .table td:nth-child(3),
+.suppliers-page .table th:nth-child(4),
+.suppliers-page .table td:nth-child(4) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.suppliers-page .table th:nth-child(2),
+.suppliers-page .table td:nth-child(2) {
+    min-width: 150px;
+}
+
+.suppliers-page .table th:nth-child(3),
+.suppliers-page .table td:nth-child(3) {
+    min-width: 125px;
+}
+
+.suppliers-page .table th:nth-child(4),
+.suppliers-page .table td:nth-child(4) {
+    min-width: 160px;
+}
+
+/* Tiêu đề bảng */
+
+.suppliers-page .table thead th {
+    padding: 0.9rem clamp(0.4rem, 0.9vw, 1rem);
+
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+
+    font-size: clamp(0.68rem, 0.8vw, 0.78rem);
+    font-weight: 700;
+
+    color: var(--sp-head-text);
+    background: var(--sp-head-bg);
+
+    border: 0;
+}
+
+.suppliers-page .table thead th:first-child {
+    padding-left: 1.2rem;
+    border-radius: 14px 0 0 14px;
+}
+
+.suppliers-page .table thead th:last-child {
+    border-radius: 0 14px 14px 0;
+}
+
+/* Nội dung bảng */
+
+.suppliers-page .table tbody td {
+    padding: 0.9rem clamp(0.4rem, 0.9vw, 1rem);
+
+    vertical-align: middle;
+
+    color: var(--sp-ink);
+    background: transparent;
+
+    border: 0;
+    border-bottom: 1px solid var(--sp-line);
+}
+
+.suppliers-page .table tbody td:first-child {
+    padding-left: 1.2rem;
+}
+
+.suppliers-page .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Hover */
+
+.suppliers-page .table tbody tr:hover td {
+    background: var(--sp-hover);
+}
+
+/* Nhà cung cấp ngừng hoạt động */
+
+.suppliers-page .table tbody tr:has(.badge.bg-secondary)
+td:not(:last-child) {
+    color: #8a92a6;
+}
+
+/* Dữ liệu rỗng */
+
+.suppliers-page .table tbody td[colspan] {
+    padding: 3rem 1rem;
+    color: var(--sp-ink-soft);
+}
+
+/* Căn phải số phiếu nhập */
+
+.suppliers-page .table th:nth-child(5),
+.suppliers-page .table td:nth-child(5) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Thao tác */
+
+.suppliers-page .table td:last-child .btn.btn-sm {
+    margin: 2px 2px 2px 0;
+}
+
+.suppliers-page .table td:last-child form {
+    display: inline-block;
+    margin: 0;
+}
+
+/* =========================================================
+   BADGE TRẠNG THÁI
+========================================================= */
+
+.suppliers-page .badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0.25rem 0.7rem;
+
+    font-family: var(--sp-font);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+
+    border: 1px solid transparent;
+    border-radius: 999px;
+}
+
+.suppliers-page .badge.bg-success {
+    background-color: var(--sp-ok-bg) !important;
+    color: var(--sp-ok-text) !important;
+    border-color: var(--sp-ok-line);
+}
+
+.suppliers-page .badge.bg-secondary {
+    background-color: var(--sp-off-bg) !important;
+    color: var(--sp-off-text) !important;
+    border-color: var(--sp-off-line);
+}
+
+/* =========================================================
+   RESPONSIVE - TABLET VÀ ĐIỆN THOẠI
+========================================================= */
+
+@media (max-width: 767.98px) {
+
+    .suppliers-page {
+        padding: 0.5rem 12px 1.5rem;
+    }
+
+    /* Thanh công cụ */
+
+    .suppliers-page .sp-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .suppliers-page .sp-toolbar .btn-add {
+        width: 100%;
+    }
+
+    /* Tìm kiếm */
+
+    .suppliers-page .sp-search {
+        width: 100%;
+        max-width: 100%;
+        gap: 7px;
+    }
+
+    .suppliers-page .sp-search-box {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .suppliers-page .sp-search .sp-search-btn {
+        flex: 0 0 auto;
+        padding: 0 12px;
+    }
+
+    /* Bảng chuyển thành thẻ */
+
+    .suppliers-page .table,
+    .suppliers-page .table tbody,
+    .suppliers-page .table tr,
+    .suppliers-page .table td {
+        display: block;
+        width: 100%;
+    }
+
+    .suppliers-page .table thead {
+        display: none;
+    }
+
+    .suppliers-page .table tbody tr {
+        margin-bottom: 0.8rem;
+        padding: 0.4rem 0;
+
+        border: 1px solid var(--sp-line);
+        border-radius: 12px;
+    }
+
+    .suppliers-page .table tbody td,
+    .suppliers-page .table tbody td:first-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        gap: 1rem;
+        padding: 0.5rem 1rem;
+
+        text-align: right;
+        border-bottom: 0;
+    }
+
+    /* Nhãn từng trường */
+
+    .suppliers-page .table tbody td::before {
+        content: attr(data-label);
+
+        flex: 0 0 38%;
+
+        text-align: left;
+
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+
+        color: var(--sp-head-text);
+    }
+
+    /* Dòng không có dữ liệu */
+
+    .suppliers-page .table tbody td[colspan] {
+        display: block;
+        text-align: center;
+    }
+
+    .suppliers-page .table tbody td[colspan]::before {
+        content: none;
+    }
+
+    .suppliers-page .table th,
+    .suppliers-page .table td {
+        white-space: normal;
+    }
+
+    /* Nút thao tác */
+
+    .suppliers-page .table td:last-child {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .suppliers-page .table td:last-child::before {
+        flex: 1 1 100%;
+    }
+}
+
+/* Màn hình nhỏ */
+
+@media (max-width: 360px) {
+
+    .suppliers-page .sp-search {
+        gap: 5px;
+    }
+
+    .suppliers-page .sp-search .sp-search-btn {
+        padding: 0 9px;
+        font-size: 0.78rem;
+    }
+}
+
+/* Hạn chế chuyển động */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .suppliers-page .btn {
+        transition: none;
+    }
+}
+/* =========================================================
+   HỘP THOẠI XÁC NHẬN
+========================================================= */
+
+.suppliers-page .pp-dialog {
+    width: min(420px, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    color: #1c2845;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(28, 40, 69, 0.25);
+}
+
+.suppliers-page .pp-dialog::backdrop {
+    background: rgba(28, 40, 69, 0.45);
+}
+
+.suppliers-page .pp-dialog__body {
+    padding: 1.5rem 1.5rem 1rem;
+}
+
+.suppliers-page .pp-dialog__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #b42318;
+    background: #fdeaea;
+}
+
+.suppliers-page .pp-dialog__icon.deactivate {
+    color: #946200;
+    background: #fff3cd;
+}
+
+.suppliers-page .pp-dialog__title {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1c2845;
+}
+
+.suppliers-page .pp-dialog__text {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #6b7690;
+}
+
+.suppliers-page .pp-dialog__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem 1.25rem;
+}
+
+.suppliers-page .pp-dialog__btn {
+    padding: 0.5rem 1rem;
+    font-family: var(--sp-font);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #6b7690;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.suppliers-page .pp-dialog__btn:hover {
+    color: #1c2845;
+    background: #e6edfa;
+    border-color: #b9c8ec;
+}
+
+.suppliers-page .pp-dialog__btn--danger {
+    color: #fff;
+    background: #b42318;
+    border-color: #b42318;
+}
+
+.suppliers-page .pp-dialog__btn--danger:hover {
+    color: #fff;
+    background: #912018;
+    border-color: #912018;
+}
+
+.suppliers-page .pp-dialog__btn--warning {
+    color: #fff;
+    background: #b7791f;
+    border-color: #b7791f;
+}
+
+.suppliers-page .pp-dialog__btn--warning:hover {
+    color: #fff;
+    background: #946200;
+    border-color: #946200;
+}
+
+/* Responsive hộp thoại */
+@media (max-width: 420px) {
+    .suppliers-page .pp-dialog__actions {
+        flex-direction: column-reverse;
+    }
+
+    .suppliers-page .pp-dialog__btn {
+        width: 100%;
+    }
+}
+</style>
+
+
+<!-- =========================================================
+     NỘI DUNG TRANG NHÀ CUNG CẤP
+========================================================= -->
+
+<div class="container-fluid py-4 suppliers-page">
+
+    <!-- Tiêu đề -->
+    <div class="mb-4">
+        <h3>Quản lý nhà cung cấp</h3>
+    </div>
+
+
+    <!-- Thanh công cụ: Thêm + Tìm kiếm -->
+    <div class="sp-toolbar">
+
+        <!-- Nút thêm -->
+        <a href="{{ url_for('suppliers.add_page') }}"
+           class="btn btn-primary btn-add">
+            + Thêm nhà cung cấp
+        </a>
+
+        <!-- Tìm kiếm -->
+        <form method="GET"
+              action="{{ url_for('suppliers.list_page') }}"
+              class="sp-search">
+
+            <div class="sp-search-box">
+
+                <input
+                    type="text"
+                    name="keyword"
+                    class="form-control"
+                    placeholder="Tìm theo mã, tên hoặc số điện thoại nhà cung cấp..."
+                    value="{{ keyword }}"
+                >
+
+                {% if keyword %}
+                    <a href="{{ url_for('suppliers.list_page') }}"
+                       class="sp-search-clear"
+                       title="Xóa từ khóa tìm kiếm"
+                       aria-label="Xóa từ khóa tìm kiếm">
+                        ×
+                    </a>
+                {% endif %}
+
+            </div>
+
+            <button type="submit"
+                    class="sp-search-btn">
+                Tìm kiếm
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- Thông báo -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- Bảng danh sách nhà cung cấp -->
+    <div class="card">
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã NCC</th>
+                        <th>Tên nhà cung cấp</th>
+                        <th>Số điện thoại</th>
+                        <th>Email</th>
+                        <th>Số phiếu nhập</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for row in suppliers %}
+
+                    <tr>
+
+                        <!-- Mã nhà cung cấp -->
+                        <td data-label="Mã NCC">
+                            {{ row.mancc }}
+                        </td>
+
+                        <!-- Tên nhà cung cấp -->
+                        <td data-label="Tên nhà cung cấp">
+                            {{ row.tenncc }}
+                        </td>
+
+                        <!-- Số điện thoại -->
+                        <td data-label="Số điện thoại">
+                            {{ row.sodienthoai or '-' }}
+                        </td>
+
+                        <!-- Email -->
+                        <td data-label="Email">
+                            {{ row.email or '-' }}
+                        </td>
+
+                        <!-- Số phiếu nhập -->
+                        <td data-label="Số phiếu nhập">
+                            {{ row.sophieunhap }}
+                        </td>
+
+                        <!-- Trạng thái -->
+                        <td data-label="Trạng thái">
+
+                            {% if row.trangthai %}
+
+                                <span class="badge bg-success">
+                                    Hoạt động
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+                                    Ngừng hoạt động
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Thao tác -->
+                        <td data-label="Thao tác">
+
+                            <a href="{{ url_for('suppliers.detail_page', supplier_id=row.mancc) }}"
+                            class="btn btn-sm btn-info">
+                                Chi tiết
+                            </a>
+
+                            <a href="{{ url_for('suppliers.edit_page', supplier_id=row.mancc) }}"
+                            class="btn btn-sm btn-warning">
+                                Sửa
+                            </a>
+
+                            {% if row.trangthai %}
+
+                                <!-- Xóa hoặc ngừng hoạt động -->
+                                <form method="POST"
+                                    action="{{ url_for('suppliers.delete_page', supplier_id=row.mancc) }}"
+                                    class="d-inline pp-confirm-form"
+
+                                    data-confirm-title="{% if row.sophieunhap > 0 %}Ngừng hoạt động nhà cung cấp{% else %}Xóa nhà cung cấp{% endif %}"
+
+                                    data-confirm-message="{% if row.sophieunhap > 0 %}Nhà cung cấp '{{ row.tenncc }}' hiện có {{ row.sophieunhap }} phiếu nhập liên kết. Nếu tiếp tục, nhà cung cấp sẽ được chuyển sang trạng thái ngừng hoạt động và dữ liệu phiếu nhập vẫn được giữ nguyên.{% else %}Nhà cung cấp '{{ row.tenncc }}' chưa có phiếu nhập liên kết. Bạn có chắc chắn muốn xóa nhà cung cấp này khỏi hệ thống không?{% endif %}"
+
+                                    data-confirm-action="{% if row.sophieunhap > 0 %}Ngừng hoạt động{% else %}Xóa vĩnh viễn{% endif %}"
+
+                                    data-confirm-type="{% if row.sophieunhap > 0 %}deactivate{% else %}delete{% endif %}">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-danger">
+                                        Xóa
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <!-- Kích hoạt lại -->
+                                <form method="POST"
+                                    action="{{ url_for('suppliers.restore_page', supplier_id=row.mancc) }}"
+                                    class="d-inline pp-confirm-form"
+
+                                    data-confirm-title="Kích hoạt nhà cung cấp"
+
+                                    data-confirm-message="Bạn có chắc chắn muốn kích hoạt lại nhà cung cấp '{{ row.tenncc }}' không?"
+
+                                    data-confirm-action="Kích hoạt"
+
+                                    data-confirm-type="restore">
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-success">
+                                        Kích hoạt
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <!-- Không có dữ liệu -->
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+                            Chưa có nhà cung cấp nào.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+    <!-- Hộp thoại xác nhận -->
+<dialog id="deleteDialog"
+        class="pp-dialog"
+        aria-labelledby="deleteDialogTitle"
+        aria-describedby="deleteDialogText">
+
+    <div class="pp-dialog__body">
+
+        <div id="deleteDialogIcon"
+             class="pp-dialog__icon"
+             aria-hidden="true">
+            !
+        </div>
+
+        <h4 id="deleteDialogTitle"
+            class="pp-dialog__title">
+            Xác nhận thao tác
+        </h4>
+
+        <p id="deleteDialogText"
+           class="pp-dialog__text">
+        </p>
+
+    </div>
+
+    <div class="pp-dialog__actions">
+
+        <button type="button"
+                class="pp-dialog__btn"
+                id="deleteCancel">
+            Hủy
+        </button>
+
+        <button type="button"
+                class="pp-dialog__btn pp-dialog__btn--danger"
+                id="deleteOk">
+            Xác nhận
+        </button>
+
+    </div>
+
+</dialog>
+</div>
+<!-- JavaScript xác nhận thao tác -->
+<script>
+(function () {
+
+    const dlg = document.getElementById('deleteDialog');
+
+    if (!dlg) return;
+
+    const title = document.getElementById('deleteDialogTitle');
+    const text = document.getElementById('deleteDialogText');
+    const icon = document.getElementById('deleteDialogIcon');
+
+    const cancelBtn = document.getElementById('deleteCancel');
+    const okBtn = document.getElementById('deleteOk');
+
+    // Lưu form đang chờ xác nhận
+    let pending = null;
+
+    // Ngăn gửi form ngay lập tức
+    document.addEventListener('submit', function (e) {
+
+        const form = e.target;
+
+        if (!form.matches('form.pp-confirm-form')) {
+            return;
+        }
+
+        e.preventDefault();
+
+        // Lấy thông tin xác nhận từ form
+        const heading = form.dataset.confirmTitle;
+        const message = form.dataset.confirmMessage;
+        const action = form.dataset.confirmAction;
+        const type = form.dataset.confirmType;
+
+        // Trường hợp trình duyệt không hỗ trợ dialog
+        if (typeof dlg.showModal !== 'function') {
+
+            if (window.confirm(message)) {
+                form.submit();
+            }
+
+            return;
+        }
+
+        pending = form;
+
+        // Hiển thị nội dung
+        title.textContent = heading;
+        text.textContent = message;
+        okBtn.textContent = action;
+
+        // Đặt lại kiểu hộp thoại
+        okBtn.classList.remove(
+            'pp-dialog__btn--warning',
+            'pp-dialog__btn--danger'
+        );
+
+        icon.classList.remove('deactivate');
+
+        // Thay đổi giao diện theo thao tác
+        if (type === 'deactivate') {
+
+            icon.textContent = '!';
+            icon.classList.add('deactivate');
+
+            okBtn.classList.add(
+                'pp-dialog__btn--warning'
+            );
+
+        } else if (type === 'restore') {
+
+            icon.textContent = '✓';
+            icon.classList.add('deactivate');
+
+            okBtn.classList.add(
+                'pp-dialog__btn--warning'
+            );
+
+        } else {
+
+            icon.textContent = '×';
+
+            okBtn.classList.add(
+                'pp-dialog__btn--danger'
+            );
+        }
+
+        // Chỉ hiển thị hộp thoại, chưa gửi form
+        dlg.showModal();
+
+    });
+
+    // Người dùng xác nhận
+    okBtn.addEventListener('click', function () {
+
+        if (!pending) return;
+
+        const form = pending;
+
+        pending = null;
+
+        dlg.close();
+
+        // Chỉ gửi form sau khi người dùng xác nhận
+        form.submit();
+
+    });
+
+    // Người dùng hủy
+    cancelBtn.addEventListener('click', function () {
+
+        pending = null;
+
+        dlg.close();
+
+    });
+
+    // Nhấn ra ngoài hộp thoại
+    dlg.addEventListener('click', function (e) {
+
+        if (e.target === dlg) {
+
+            pending = null;
+
+            dlg.close();
+
+        }
+
+    });
+
+    // Nhấn ESC
+    dlg.addEventListener('cancel', function () {
+
+        pending = null;
+
+    });
+
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,766 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if action == "add" %}Thêm nhà xuất bản{% else %}Cập nhật nhà xuất bản{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese");
+
+    body:has(.publisher-form-page) {
+        background: #eef1f7;
+        overflow-x: hidden;
+    }
+
+    .publisher-form-page {
+        --pub-ink: #1f2a44;
+        --pub-muted: #6b7690;
+        --pub-line: #e6eaf2;
+        --pub-accent: #2b4ca0;
+        --pub-accent-dark: #213c80;
+        --pub-head-bg: #e4ebf8;
+        --pub-head-text: #2a3b63;
+        --pub-hover: #f6f8fc;
+
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0 clamp(12px, 2vw, 28px) 2rem;
+
+        background: #fff;
+        color: var(--pub-ink);
+
+        font-family: "Inter", system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+
+        overflow-x: hidden;
+    }
+
+    .publisher-form-page *,
+    .publisher-form-page *::before,
+    .publisher-form-page *::after {
+        box-sizing: border-box;
+    }
+
+    .publisher-form-page.container-fluid {
+        padding-top: 0.25rem !important;
+        margin-top: -1.5rem !important;
+    }
+
+    /* =========================================
+       1. TIÊU ĐỀ
+    ========================================= */
+
+    .publisher-form-page .mb-4 {
+        margin-bottom: 0.6rem !important;
+    }
+
+    .publisher-form-page h3 {
+        margin: 0 0 0.1rem;
+
+        color: var(--pub-ink);
+
+        font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+    }
+
+    /* =========================================
+       2. THÔNG BÁO
+    ========================================= */
+
+    .publisher-form-page .alert {
+        margin: 0 0 1rem;
+        padding: 0.8rem 1rem;
+
+        font-size: 0.92rem;
+
+        border: 0;
+        border-left: 4px solid currentColor;
+        border-radius: 8px;
+    }
+
+    .publisher-form-page .alert-success {
+        background: #e4f5ea;
+        color: #1f5c3a;
+    }
+
+    .publisher-form-page .alert-danger {
+        background: #fdeaea;
+        color: #9b2c20;
+    }
+
+    .publisher-form-page .alert-warning {
+        background: #fdf3dc;
+        color: #7a5a12;
+    }
+
+    .publisher-form-page .alert-info {
+        background: var(--pub-head-bg);
+        color: var(--pub-head-text);
+    }
+
+    /* =========================================
+       3. KHUNG FORM
+    ========================================= */
+
+    .publisher-form-page .publisher-card {
+        width: 100%;
+        max-width: 760px;
+
+        margin: 1.1rem auto 0;
+
+        background: #fff;
+
+        border: 1px solid var(--pub-line);
+        border-radius: 12px;
+
+        box-shadow: 0 3px 14px rgba(30, 42, 74, 0.05);
+
+        overflow: hidden;
+    }
+
+    /* Tiêu đề khung form */
+
+    .publisher-form-page .publisher-card__header {
+        padding: 0.9rem 1.5rem;
+
+        background: var(--pub-head-bg);
+
+        border-bottom: 1px solid #e1e8f5;
+    }
+
+    .publisher-form-page .publisher-card__header h5 {
+        margin: 0;
+
+        color: var(--pub-head-text);
+
+        font-size: 0.92rem;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    /* Nội dung */
+
+    .publisher-form-page .publisher-card__body {
+        padding: 1.5rem 1.6rem;
+    }
+
+    /* =========================================
+       4. TRƯỜNG NHẬP LIỆU
+    ========================================= */
+
+    .publisher-form-page .form-group {
+        margin-bottom: 1.15rem;
+    }
+
+    .publisher-form-page .form-label {
+        display: block;
+
+        margin-bottom: 0.45rem;
+
+        color: #34415f;
+
+        font-size: 0.84rem;
+        font-weight: 650;
+        line-height: 1.4;
+    }
+
+    .publisher-form-page .required-mark {
+        color: #dc3545;
+    }
+
+    .publisher-form-page .form-control {
+        display: block;
+
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+
+        padding: 0.6rem 0.8rem;
+
+        color: var(--pub-ink);
+        background: #fff;
+
+        border: 1px solid #d8dfeb;
+        border-radius: 8px;
+
+        font-family: inherit;
+        font-size: 0.85rem;
+        line-height: 1.5;
+
+        box-shadow: none;
+
+        transition: border-color 0.2s ease,
+                    box-shadow 0.2s ease;
+    }
+
+    .publisher-form-page textarea.form-control {
+        min-height: 80px;
+        resize: vertical;
+    }
+
+    .publisher-form-page .form-control::placeholder {
+        color: #a0a9ba;
+        font-size: 0.83rem;
+    }
+
+    .publisher-form-page .form-control:hover {
+        border-color: #b8c5da;
+    }
+
+    .publisher-form-page .form-control:focus {
+        border-color: var(--pub-accent);
+        box-shadow: 0 0 0 3px rgba(43, 76, 160, 0.1);
+        outline: none;
+    }
+
+    /* Ghi chú */
+
+    .publisher-form-page .form-hint {
+        display: block;
+
+        margin-top: 0.35rem;
+
+        color: var(--pub-muted);
+
+        font-size: 0.76rem;
+        line-height: 1.5;
+    }
+
+    /* Lỗi */
+
+    .publisher-form-page .field-error {
+        display: none;
+
+        margin-top: 0.35rem;
+
+        color: #dc3545;
+
+        font-size: 0.78rem;
+        line-height: 1.4;
+    }
+
+    /* =========================================
+       5. NÚT THAO TÁC
+    ========================================= */
+
+    .publisher-form-page .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+
+        gap: 0.6rem;
+
+        margin-top: 1.5rem;
+        padding-top: 1.1rem;
+
+        border-top: 1px solid var(--pub-line);
+    }
+
+    .publisher-form-page .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 110px;
+
+        padding: 0.6rem 1.15rem;
+
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1.3;
+
+        white-space: nowrap;
+        text-decoration: none;
+
+        cursor: pointer;
+
+        border: 1px solid transparent;
+        border-radius: 8px;
+
+        transition: background-color 0.15s ease,
+                    color 0.15s ease,
+                    border-color 0.15s ease;
+    }
+
+    /* Nút thêm / cập nhật */
+
+    .publisher-form-page .btn-primary {
+        color: #fff !important;
+        background: var(--pub-accent) !important;
+        border-color: var(--pub-accent) !important;
+        -webkit-text-fill-color: #fff;
+    }
+
+    .publisher-form-page .btn-primary:hover {
+        color: #fff !important;
+        background: var(--pub-accent-dark) !important;
+        border-color: var(--pub-accent-dark) !important;
+    }
+
+    /* Nút quay lại */
+
+    .publisher-form-page .btn-secondary {
+        color: var(--pub-muted) !important;
+        background: #fff !important;
+        border-color: var(--pub-line) !important;
+    }
+
+    .publisher-form-page .btn-secondary:hover {
+        color: var(--pub-ink) !important;
+        background: var(--pub-hover) !important;
+    }
+
+    .publisher-form-page .btn:focus-visible {
+        outline: 2px solid var(--pub-accent);
+        outline-offset: 2px;
+    }
+
+    /* =========================================
+       6. RESPONSIVE
+    ========================================= */
+
+    @media (max-width: 767.98px) {
+        .publisher-form-page {
+            padding: 0.5rem 12px 1.5rem;
+        }
+
+        .publisher-form-page .publisher-card {
+            margin-top: 0.8rem;
+        }
+
+        .publisher-form-page .publisher-card__body {
+            padding: 1.2rem;
+        }
+
+        .publisher-form-page .publisher-card__header {
+            padding: 0.85rem 1.2rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .publisher-form-page .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .publisher-form-page .form-actions .btn {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .publisher-form-page .btn,
+        .publisher-form-page .form-control {
+            transition: none;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 publisher-form-page">
+
+    <!-- Tiêu đề -->
+    <div class="page-header">
+        <h3>
+            {% if action == "add" %}
+                Thêm nhà xuất bản
+            {% else %}
+                Cập nhật nhà xuất bản
+            {% endif %}
+        </h3>
+    </div>
+
+    <!-- Thông báo -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Form -->
+    <div class="publisher-card">
+
+        <div class="publisher-card__header">
+            <h5>
+                {% if action == "add" %}
+                    Thông tin nhà xuất bản
+                {% else %}
+                    Chỉnh sửa thông tin nhà xuất bản
+                {% endif %}
+            </h5>
+        </div>
+
+        <div class="publisher-card__body">
+
+            <form method="POST" id="publisherForm">
+
+                <!-- Tên nhà xuất bản -->
+                <div class="form-group">
+                    <label class="form-label" for="publisherName">
+                        Tên nhà xuất bản
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="publisherName"
+                        name="TenNXB"
+                        class="form-control"
+                        maxlength="200"
+                        required
+                        placeholder="Nhập tên nhà xuất bản"
+                        value="{{ publisher.tennxb if publisher and publisher.tennxb is defined else publisher.TenNXB if publisher and publisher.TenNXB is defined else '' }}"
+                    >
+
+                    <small id="nameError" class="field-error"></small>
+                </div>
+
+                <!-- Số điện thoại -->
+                <div class="form-group">
+                    <label class="form-label" for="publisherPhone">
+                        Số điện thoại
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="publisherPhone"
+                        name="SoDienThoai"
+                        class="form-control"
+                        maxlength="10"
+                        pattern="0[0-9]{9}"
+                        inputmode="numeric"
+                        placeholder="Nhập số điện thoại"
+                        title="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0."
+                        value="{{ publisher.sodienthoai if publisher and publisher.sodienthoai is defined else publisher.SoDienThoai if publisher and publisher.SoDienThoai is defined else '' }}"
+                    >
+
+                    <small class="form-hint">
+                        Không bắt buộc. Nếu nhập, số điện thoại phải có đúng 10 chữ số và bắt đầu bằng 0.
+                    </small>
+
+                    <small id="phoneError" class="field-error"></small>
+                </div>
+
+                <!-- Tỉnh/Thành phố -->
+                <div class="form-group">
+                    <label class="form-label" for="publisherProvince">
+                        Tỉnh/Thành phố
+                    </label>
+
+                    <input
+                        type="text"
+                        id="publisherProvince"
+                        class="form-control"
+                        list="vietnamProvinces"
+                        placeholder="Nhập tên tỉnh/thành phố..."
+                        autocomplete="off"
+                    >
+
+                    <datalist id="vietnamProvinces">
+                        <option value="An Giang">
+                        <option value="Bắc Ninh">
+                        <option value="Cà Mau">
+                        <option value="Cao Bằng">
+                        <option value="Đắk Lắk">
+                        <option value="Điện Biên">
+                        <option value="Đồng Nai">
+                        <option value="Đồng Tháp">
+                        <option value="Gia Lai">
+                        <option value="Hà Nội">
+                        <option value="Hà Tĩnh">
+                        <option value="Hải Phòng">
+                        <option value="Hưng Yên">
+                        <option value="Khánh Hòa">
+                        <option value="Lai Châu">
+                        <option value="Lâm Đồng">
+                        <option value="Lạng Sơn">
+                        <option value="Lào Cai">
+                        <option value="Nghệ An">
+                        <option value="Ninh Bình">
+                        <option value="Phú Thọ">
+                        <option value="Quảng Ngãi">
+                        <option value="Quảng Ninh">
+                        <option value="Quảng Trị">
+                        <option value="Sơn La">
+                        <option value="Tây Ninh">
+                        <option value="Thái Nguyên">
+                        <option value="Thanh Hóa">
+                        <option value="Thành phố Đà Nẵng">
+                        <option value="Thành phố Cần Thơ">
+                        <option value="Thành phố Huế">
+                        <option value="Thành phố Hồ Chí Minh">
+                        <option value="Tuyên Quang">
+                        <option value="Vĩnh Long">
+                    </datalist>
+
+                    <small class="form-hint">
+                        Nhập chữ để tìm và chọn tỉnh/thành phố trong danh sách gợi ý.
+                    </small>
+
+                    <small id="provinceError" class="field-error"></small>
+                </div>
+
+                <!-- Địa chỉ cụ thể -->
+                <div class="form-group">
+                    <label class="form-label" for="publisherAddressDetail">
+                        Địa chỉ cụ thể
+                    </label>
+
+                    <textarea
+                        id="publisherAddressDetail"
+                        class="form-control"
+                        rows="2"
+                        maxlength="170"
+                        placeholder="Số nhà, tên đường, phường/xã..."
+                    ></textarea>
+
+                    <small class="form-hint">
+                        Tối đa 170 ký tự. Có thể bỏ trống.
+                    </small>
+                </div>
+
+                <!-- Địa chỉ thực tế gửi về Flask -->
+                <input
+                    type="hidden"
+                    id="publisherAddress"
+                    name="DiaChi"
+                    value="{{ publisher.diachi if publisher and publisher.diachi is defined else publisher.DiaChi if publisher and publisher.DiaChi is defined else '' }}"
+                >
+
+                <!-- Nút thao tác -->
+                <div class="form-actions">
+
+                    <a href="{{ url_for('publishers.list_page') }}"
+                       class="btn btn-secondary">
+                        Quay lại
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        {% if action == "add" %}
+                            Thêm nhà xuất bản
+                        {% else %}
+                            Cập nhật
+                        {% endif %}
+                    </button>
+
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("publisherForm");
+
+    const nameInput = document.getElementById("publisherName");
+    const phoneInput = document.getElementById("publisherPhone");
+
+    const provinceInput = document.getElementById("publisherProvince");
+    const detailInput = document.getElementById("publisherAddressDetail");
+    const addressInput = document.getElementById("publisherAddress");
+
+    const nameError = document.getElementById("nameError");
+    const phoneError = document.getElementById("phoneError");
+    const provinceError = document.getElementById("provinceError");
+
+    const provinces = Array.from(
+        document.querySelectorAll("#vietnamProvinces option")
+    ).map(option => option.value);
+
+    // ==========================================
+    // TÁCH ĐỊA CHỈ CŨ KHI CHỈNH SỬA
+    // ==========================================
+
+    const currentAddress = addressInput.value.trim();
+
+    if (currentAddress) {
+
+        const matchedProvince = provinces.find(province =>
+            currentAddress.endsWith(", " + province)
+        );
+
+        if (matchedProvince) {
+
+            provinceInput.value = matchedProvince;
+
+            detailInput.value = currentAddress
+                .slice(0, -(matchedProvince.length + 2))
+                .trim();
+
+        } else {
+
+            // Địa chỉ cũ chưa có tỉnh/thành phố theo danh sách mới
+            detailInput.value = currentAddress;
+        }
+    }
+
+    // ==========================================
+    // KIỂM TRA TÊN NHÀ XUẤT BẢN
+    // ==========================================
+
+    function validateName() {
+
+        const name = nameInput.value.trim();
+
+        if (!name) {
+            nameError.textContent = "Tên nhà xuất bản không được để trống.";
+            nameError.style.display = "block";
+            nameInput.setCustomValidity("Vui lòng nhập tên nhà xuất bản.");
+            return false;
+        }
+
+        if (name.length > 200) {
+            nameError.textContent = "Tên nhà xuất bản tối đa 200 ký tự.";
+            nameError.style.display = "block";
+            nameInput.setCustomValidity("Tên nhà xuất bản quá dài.");
+            return false;
+        }
+
+        if (/^[0-9]+$/.test(name)) {
+            nameError.textContent = "Tên nhà xuất bản không được chỉ chứa chữ số.";
+            nameError.style.display = "block";
+            nameInput.setCustomValidity("Tên nhà xuất bản không hợp lệ.");
+            return false;
+        }
+
+        nameError.textContent = "";
+        nameError.style.display = "none";
+        nameInput.setCustomValidity("");
+
+        return true;
+    }
+
+    nameInput.addEventListener("input", validateName);
+
+    // ==========================================
+    // KIỂM TRA SỐ ĐIỆN THOẠI
+    // ==========================================
+
+    function validatePhone() {
+
+        const phone = phoneInput.value.trim();
+
+        if (phone === "") {
+            phoneError.textContent = "";
+            phoneError.style.display = "none";
+            phoneInput.setCustomValidity("");
+            return true;
+        }
+
+        if (!/^0[0-9]{9}$/.test(phone)) {
+
+            phoneError.textContent =
+                "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.";
+
+            phoneError.style.display = "block";
+            phoneInput.setCustomValidity("Số điện thoại không hợp lệ.");
+
+            return false;
+        }
+
+        phoneError.textContent = "";
+        phoneError.style.display = "none";
+        phoneInput.setCustomValidity("");
+
+        return true;
+    }
+
+    phoneInput.addEventListener("input", function () {
+
+        this.value = this.value
+            .replace(/[^0-9]/g, "")
+            .slice(0, 10);
+
+        validatePhone();
+    });
+
+    // ==========================================
+    // KIỂM TRA TỈNH/THÀNH PHỐ
+    // ==========================================
+
+    function validateProvince() {
+
+        const province = provinceInput.value.trim();
+
+        if (province && !provinces.includes(province)) {
+
+            provinceError.textContent =
+                "Vui lòng chọn tỉnh/thành phố trong danh sách.";
+
+            provinceError.style.display = "block";
+
+            return false;
+        }
+
+        provinceError.textContent = "";
+        provinceError.style.display = "none";
+
+        return true;
+    }
+
+    provinceInput.addEventListener("input", validateProvince);
+
+    // ==========================================
+    // KIỂM TRA VÀ GỬI FORM
+    // ==========================================
+
+    form.addEventListener("submit", function (event) {
+
+        const validName = validateName();
+        const validPhone = validatePhone();
+        const validProvince = validateProvince();
+
+        if (!validName || !validPhone || !validProvince) {
+
+            event.preventDefault();
+
+            if (!validName) {
+                nameInput.focus();
+            } else if (!validPhone) {
+                phoneInput.focus();
+            } else {
+                provinceInput.focus();
+            }
+
+            return;
+        }
+
+        const detail = detailInput.value.trim();
+        const province = provinceInput.value.trim();
+
+        const fullAddress = [detail, province]
+            .filter(Boolean)
+            .join(", ");
+
+        // Tổng địa chỉ không vượt quá 200 ký tự
+        if (fullAddress.length > 200) {
+
+            event.preventDefault();
+
+            alert("Địa chỉ không được vượt quá 200 ký tự.");
+
+            detailInput.focus();
+            return;
+        }
+
+        // Gửi địa chỉ hoàn chỉnh về Flask
+        addressInput.value = fullAddress;
+    });
+
+});
+</script>
+
+{% endblock %}

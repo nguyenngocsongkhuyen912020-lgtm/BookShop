@@ -1,0 +1,1215 @@
+
+{% extends "base.html" %}
+{% block title %}Chi tiết nhà xuất bản{% endblock %}
+{% block content %}
+<style>
+
+/* =========================================================
+   PUBLISHERS - DETAIL PAGE
+   Theme: Light Blue + Navy
+========================================================= */
+
+.publishers-page {
+    --pub-primary: #2b4ca0;
+    --pub-primary-hover: #213c80;
+    --pub-navy: #1f2a44;
+    --pub-muted: #6b7690;
+    --pub-border: #e6eaf2;
+    --pub-head-bg: #e4ebf8;
+    --pub-head-text: #2a3b63;
+    --pub-row-hover: #f6f8fc;
+    --pub-radius: 12px;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 clamp(12px, 2vw, 28px) 2rem;
+
+    color: var(--pub-navy);
+    background: #fff;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+
+    overflow-x: hidden;
+}
+
+.publishers-page *,
+.publishers-page *::before,
+.publishers-page *::after {
+    box-sizing: border-box;
+}
+
+.publishers-page.container-fluid {
+    padding-top: 0.25rem !important;
+    margin-top: -1.5rem !important;
+}
+
+body:has(.publishers-page) {
+    background: #eef1f7;
+    overflow-x: hidden;
+}
+
+/* =========================================================
+   1. PAGE HEADER
+========================================================= */
+
+.publishers-page > .d-flex.justify-content-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+
+    margin-bottom: 0.6rem !important;
+}
+
+/* Tiêu đề trang */
+
+.publishers-page h3 {
+    margin: 0 0 0.1rem;
+
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+
+    color: var(--pub-navy);
+}
+
+/* Tiêu đề danh sách sách liên kết */
+
+.publishers-page h5 {
+    margin: 0 0 0.1rem;
+
+    font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+
+    color: var(--pub-navy);
+}
+
+.publishers-page .text-muted {
+    color: var(--pub-muted) !important;
+}
+
+/* =========================================================
+   2. CARD
+========================================================= */
+
+.publishers-page .card {
+    width: 100%;
+    min-width: 0;
+
+    background: #fff;
+    border: 1px solid var(--pub-border);
+    border-radius: var(--pub-radius);
+
+    box-shadow: 0 2px 10px rgba(30, 42, 74, 0.04);
+    overflow: hidden;
+}
+
+.publishers-page .card-body {
+    padding: clamp(1.1rem, 2vw, 1.5rem);
+}
+
+/* Tiêu đề bên trong card */
+
+.publishers-page .card-body > h5 {
+    margin-bottom: 1.2rem !important;
+}
+
+/* =========================================================
+   3. PUBLISHER INFORMATION
+   Bố cục 3 cột x 2 hàng
+========================================================= */
+
+.publishers-page .card-body > .row {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    column-gap: 2.5rem;
+    row-gap: 1.5rem;
+
+    margin: 0;
+}
+
+/* Từng mục thông tin */
+
+.publishers-page .card-body > .row > div {
+    width: 100%;
+    min-width: 0;
+
+    margin: 0 !important;
+    padding: 0.2rem 0;
+
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.6;
+
+    color: var(--pub-navy);
+
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Nhãn thông tin */
+
+.publishers-page .card-body > .row > div strong {
+    display: block;
+
+    margin-bottom: 0.35rem;
+
+    font-size: 0.82rem;
+    font-weight: 650;
+
+    color: var(--pub-muted);
+}
+
+/* Badge trạng thái */
+
+.publishers-page .card-body > .row .badge {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    margin-top: 0.1rem;
+}
+
+/* Tiêu đề thông tin + nút chỉnh sửa */
+.publishers-page .publisher-info-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+}
+
+.publishers-page .publisher-info-header h5 {
+    margin: 0 !important;
+}
+
+/* Nút chỉnh sửa trong khung thông tin */
+.publishers-page .publisher-info-header .btn {
+    flex: 0 0 auto;
+    min-width: 115px;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+}
+/* =========================================================
+   4. BUTTONS
+========================================================= */
+
+.publishers-page .btn,
+.publisher-dialog .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0.55rem 1.15rem;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.3;
+
+    white-space: nowrap;
+    text-decoration: none;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.publishers-page .btn:focus-visible,
+.publisher-dialog .btn:focus-visible {
+    outline: 2px solid var(--pub-primary);
+    outline-offset: 2px;
+}
+
+/* Nút chính */
+
+.publishers-page .btn-primary,
+.publisher-dialog .btn-primary {
+    color: #fff;
+    background: var(--pub-primary);
+    border-color: var(--pub-primary);
+}
+
+.publishers-page .btn-primary:hover,
+.publisher-dialog .btn-primary:hover {
+    color: #fff;
+    background: var(--pub-primary-hover);
+    border-color: var(--pub-primary-hover);
+}
+
+/* Nút phụ */
+
+.publisher-dialog .btn-secondary {
+    color: var(--pub-muted);
+    background: #fff;
+    border-color: var(--pub-border);
+}
+
+.publisher-dialog .btn-secondary:hover {
+    color: var(--pub-navy);
+    background: var(--pub-row-hover);
+    border-color: #cbd5e1;
+}
+
+/* Nút chỉnh sửa trên tiêu đề */
+
+.publishers-page > .d-flex.justify-content-between > .btn {
+    flex: 0 0 auto;
+    min-width: 115px;
+    padding: 0.45rem 1rem;
+    font-size: 0.85rem;
+}
+
+/* =========================================================
+   5. BADGES
+========================================================= */
+
+.publishers-page .badge {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 0.25rem 0.7rem;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+
+    border: 1px solid transparent;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* Số lượng sách */
+
+.publishers-page .badge.bg-primary {
+    padding: 0;
+
+    color: var(--pub-navy);
+    background: transparent !important;
+
+    font-size: 0.85rem;
+}
+
+/* Trạng thái sách */
+
+.publishers-page table .badge {
+    padding: 0.25rem 0.65rem;
+}
+
+.publishers-page table .badge.bg-success {
+    color: #2c7a4b !important;
+    background: #e4f5ea !important;
+    border-color: #b7e1c5;
+}
+
+.publishers-page table .badge.bg-secondary {
+    color: #6b7385 !important;
+    background: #eceef2 !important;
+    border-color: #d5d9e1;
+}
+
+/* Trạng thái nhà xuất bản */
+
+.publishers-page .card-body .row .badge.bg-success {
+    padding: 0.3rem 0.75rem;
+
+    color: #2c7a4b !important;
+    background: #e4f5ea !important;
+    border-color: #b7e1c5;
+}
+
+.publishers-page .card-body .row .badge.bg-secondary {
+    padding: 0.3rem 0.75rem;
+
+    color: #6b7385 !important;
+    background: #eceef2 !important;
+    border-color: #d5d9e1;
+}
+
+/* =========================================================
+   6. BOOK TABLE
+========================================================= */
+
+.publishers-page .table-responsive {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+    border-radius: 10px;
+}
+
+/* Bảng */
+
+.publishers-page .table {
+    width: 100%;
+    min-width: 0;
+
+    table-layout: fixed;
+    margin: 0;
+
+    border-collapse: separate;
+    border-spacing: 0;
+
+    color: var(--pub-navy);
+    background: transparent;
+
+    font-size: 0.88rem;
+}
+
+/* Độ rộng từng cột */
+
+.publishers-page .table th:nth-child(1),
+.publishers-page .table td:nth-child(1) {
+    width: 11%;
+}
+
+.publishers-page .table th:nth-child(2),
+.publishers-page .table td:nth-child(2) {
+    width: 25%;
+}
+
+.publishers-page .table th:nth-child(3),
+.publishers-page .table td:nth-child(3) {
+    width: 17%;
+}
+
+.publishers-page .table th:nth-child(4),
+.publishers-page .table td:nth-child(4) {
+    width: 17%;
+}
+
+.publishers-page .table th:nth-child(5),
+.publishers-page .table td:nth-child(5) {
+    width: 15%;
+}
+
+.publishers-page .table th:nth-child(6),
+.publishers-page .table td:nth-child(6) {
+    width: 15%;
+}
+
+/* Header bảng */
+
+.publishers-page .table thead th {
+    padding: 0.85rem clamp(0.4rem, 0.8vw, 0.8rem);
+
+    color: var(--pub-head-text);
+    background: var(--pub-head-bg);
+
+    border: 0;
+
+    font-size: clamp(0.68rem, 0.8vw, 0.78rem);
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.publishers-page .table thead th:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+.publishers-page .table thead th:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+/* Nội dung bảng */
+
+.publishers-page .table tbody td {
+    padding: 0.9rem clamp(0.4rem, 0.8vw, 0.8rem);
+
+    color: var(--pub-navy);
+    background: #fff;
+
+    border: 0;
+    border-bottom: 1px solid var(--pub-border);
+
+    font-size: 0.88rem;
+    line-height: 1.5;
+
+    vertical-align: middle;
+}
+
+/* Tên sách, tác giả, thể loại được xuống dòng */
+
+.publishers-page .table tbody td:nth-child(2),
+.publishers-page .table tbody td:nth-child(3),
+.publishers-page .table tbody td:nth-child(4) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Mã sách, giá bán, trạng thái */
+
+.publishers-page .table tbody td:nth-child(1),
+.publishers-page .table tbody td:nth-child(5),
+.publishers-page .table tbody td:nth-child(6) {
+    white-space: nowrap;
+}
+
+/* Căn giữa trạng thái */
+
+.publishers-page .table thead th:last-child,
+.publishers-page .table tbody td:last-child {
+    text-align: center;
+}
+
+/* Hover */
+
+.publishers-page .table-hover tbody tr:hover td {
+    background: var(--pub-row-hover);
+}
+
+/* Dòng không có dữ liệu */
+
+.publishers-page .table tbody td[colspan] {
+    padding: 2rem 1rem;
+
+    color: var(--pub-muted);
+
+    text-align: center;
+    white-space: normal;
+}
+
+/* Bỏ đường viền dòng cuối */
+
+.publishers-page .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+
+
+/* =========================================================
+   7. EDIT DIALOG
+========================================================= */
+
+.publisher-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-width: 560px;
+    max-height: calc(100vh - 32px);
+
+    margin: auto;
+    padding: 0;
+
+    border: 1px solid #e6eaf2;
+    border-radius: 14px;
+
+    background: #fff;
+    color: var(--pub-navy);
+
+    box-shadow: 0 20px 55px rgba(30, 42, 74, 0.20);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    font-family: "Inter", system-ui, sans-serif;
+}
+
+.publisher-dialog[open] {
+    display: block;
+}
+
+.publisher-dialog::backdrop {
+    background: rgba(30, 42, 74, 0.48);
+    backdrop-filter: blur(2px);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.publisher-dialog__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    min-height: 64px;
+    padding: 1rem 1.6rem;
+
+    background: #eaf0fb;
+    border-bottom: 1px solid #e1e8f5;
+}
+
+.publisher-dialog__header h5 {
+    margin: 0;
+
+    color: var(--pub-navy);
+
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.publisher-dialog__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 8px;
+
+    background: transparent;
+    color: #65718a;
+
+    font-size: 1.6rem;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.publisher-dialog__close:hover {
+    background: #dce5f5;
+    color: var(--pub-navy);
+}
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.publisher-dialog form {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+}
+
+/* =========================================================
+   BODY
+========================================================= */
+
+.publisher-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+
+    padding: 1.6rem 1.7rem 1.4rem;
+}
+
+/* Khoảng cách từng trường */
+
+.publisher-dialog__body .mb-3 {
+    width: 100%;
+    margin: 0 !important;
+}
+
+/* Nhãn */
+
+.publisher-dialog .form-label {
+    display: block;
+
+    margin-bottom: 0.5rem;
+
+    color: #34415f;
+
+    font-size: 0.86rem;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+/* Input và textarea */
+
+.publisher-dialog .form-control {
+    display: block;
+
+    width: 100%;
+    min-height: 44px;
+
+    padding: 0.7rem 0.9rem;
+
+    border: 1px solid #d8dfeb;
+    border-radius: 8px;
+
+    color: var(--pub-navy);
+    background: #fff;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.5;
+
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.publisher-dialog textarea.form-control {
+    min-height: 82px;
+    resize: vertical;
+}
+
+.publisher-dialog .form-control::placeholder {
+    color: #a0a9ba;
+    font-size: 0.85rem;
+}
+
+.publisher-dialog .form-control:hover {
+    border-color: #b8c5da;
+}
+
+.publisher-dialog .form-control:focus {
+    border-color: var(--pub-primary);
+    box-shadow: 0 0 0 3px rgba(43, 76, 160, 0.10);
+    outline: none;
+}
+
+/* Thông báo lỗi số điện thoại */
+
+.publisher-dialog #phoneError {
+    display: block;
+    margin-top: 0.4rem;
+
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.publisher-dialog .publisher-dialog__footer {
+    display: flex !important;
+    justify-content: flex-end;
+    align-items: center;
+
+    gap: 0.75rem;
+
+    width: 100%;
+    padding: 1.1rem 1.7rem;
+
+    border-top: 1px solid #e9edf4;
+    background: #fafbfd;
+}
+
+/* Hai nút */
+
+.publisher-dialog .publisher-dialog__footer .btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 108px;
+    min-height: 41px;
+
+    padding: 0.6rem 1.2rem;
+
+    border-radius: 8px;
+
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Nút Hủy */
+
+.publisher-dialog .btn-secondary {
+    color: #596579 !important;
+    background: #fff !important;
+
+    border: 1px solid #d5dce8 !important;
+}
+
+.publisher-dialog .btn-secondary:hover {
+    color: var(--pub-navy) !important;
+    background: #f0f3f8 !important;
+    border-color: #bdc8d9 !important;
+}
+
+/* Nút Cập nhật */
+
+.publisher-dialog .publisher-dialog__footer .btn-primary {
+    color: #fff !important;
+    background: var(--pub-primary) !important;
+
+    border: 1px solid var(--pub-primary) !important;
+}
+
+.publisher-dialog .publisher-dialog__footer .btn-primary:hover {
+    background: var(--pub-primary-hover) !important;
+    border-color: var(--pub-primary-hover) !important;
+}
+
+/* =========================================================
+   8. RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+    .publisher-dialog {
+        width: calc(100vw - 28px);
+        max-height: calc(100vh - 28px);
+    }
+
+    .publisher-dialog__header {
+        padding: 0.9rem 1.2rem;
+    }
+
+    .publisher-dialog__body {
+        gap: 1rem;
+        padding: 1.2rem;
+    }
+
+    .publisher-dialog .publisher-dialog__footer {
+        padding: 1rem 1.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .publisher-dialog {
+        width: calc(100vw - 20px);
+    }
+
+    .publisher-dialog__header {
+        padding: 0.85rem 1rem;
+    }
+
+    .publisher-dialog__body {
+        padding: 1rem;
+    }
+
+    .publisher-dialog .publisher-dialog__footer {
+        padding: 0.9rem 1rem;
+        gap: 0.6rem;
+    }
+
+    .publisher-dialog .publisher-dialog__footer .btn {
+        flex: 1;
+        min-width: 0;
+    }
+}
+.publisher-dialog .publisher-dialog__footer .btn-primary,
+.publisher-dialog .publisher-dialog__footer .btn-primary:hover,
+.publisher-dialog .publisher-dialog__footer .btn-primary:focus,
+.publisher-dialog .publisher-dialog__footer .btn-primary:active {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background-color: #2b4ca0 !important;
+    border-color: #2b4ca0 !important;
+    opacity: 1 !important;
+}
+</style>
+<div class="container-fluid py-4 publishers-page">
+
+    <!-- Tiêu đề -->
+    <div class="mb-3">
+        <h3>Chi tiết nhà xuất bản</h3>
+    </div>
+
+ <!-- Thông tin nhà xuất bản -->
+<div class="card mb-4">
+    <div class="card-body">
+
+        <!-- Tiêu đề và nút chỉnh sửa -->
+        <div class="publisher-info-header">
+            <h5>Thông tin nhà xuất bản</h5>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    onclick="document.getElementById('editPublisherDialog').showModal()">
+                Chỉnh sửa
+            </button>
+        </div>
+
+        <!-- Nội dung thông tin -->
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <strong>Mã nhà xuất bản:</strong>
+                {{ publisher.manxb }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Tên nhà xuất bản:</strong>
+                {{ publisher.tennxb }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Số điện thoại:</strong>
+                {{ publisher.sodienthoai or '-' }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Địa chỉ:</strong>
+                {{ publisher.diachi or '-' }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Số sách liên kết:</strong>
+                {{ publisher.sosach }}
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <strong>Trạng thái:</strong>
+                {% if publisher.trangthai %}
+                    <span class="badge bg-success">Hoạt động</span>
+                {% else %}
+                    <span class="badge bg-secondary">Ngừng hoạt động</span>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+    <!-- Danh sách sách liên kết -->
+    <div class="card mb-4">
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Danh sách sách liên kết</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã sách</th>
+                            <th>Tên sách</th>
+                            <th>Tác giả</th>
+                            <th>Thể loại</th>
+                            <th>Giá bán</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for book in books %}
+                        <tr>
+                            <td>{{ book.masach }}</td>
+
+                            <td>{{ book.tensach }}</td>
+
+                            <td>{{ book.tentacgia }}</td>
+
+                            <td>{{ book.tentheloai }}</td>
+
+                            <td>
+                                {{ "{:,.0f}".format(book.giaban) }} đ
+                            </td>
+
+                            <td>
+                                {% if book.trangthai %}
+                                    <span class="badge bg-success">
+                                        Đang bán
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Ngừng bán
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted py-4">
+                                Nhà xuất bản chưa có sách liên kết.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal chỉnh sửa -->
+<dialog id="editPublisherDialog" class="publisher-dialog">
+
+    <div class="publisher-dialog__header">
+        <h5>Cập nhật nhà xuất bản</h5>
+
+        <button type="button"
+                class="publisher-dialog__close"
+                onclick="document.getElementById('editPublisherDialog').close()">
+            &times;
+        </button>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('publishers.edit_page', publisher_id=publisher.manxb) }}">
+
+        <div class="publisher-dialog__body">
+
+            <!-- Tên nhà xuất bản -->
+            <div class="mb-3">
+                <label class="form-label" for="publisherName">
+                    Tên nhà xuất bản *
+                </label>
+
+                <input type="text"
+                       id="publisherName"
+                       name="TenNXB"
+                       class="form-control"
+                       value="{{ publisher.tennxb }}"
+                       maxlength="170"
+                       required
+                       placeholder="Nhập tên nhà xuất bản">
+            </div>
+
+            <!-- Số điện thoại -->
+            <div class="mb-3">
+                <label class="form-label" for="publisherPhone">
+                    Số điện thoại
+                </label>
+
+                <input type="tel"
+                       id="publisherPhone"
+                       name="SoDienThoai"
+                       class="form-control"
+                       value="{{ publisher.sodienthoai or '' }}"
+                       maxlength="10"
+                       pattern="0[0-9]{9}"
+                       inputmode="numeric"
+                       title="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0."
+                       placeholder="Nhập số điện thoại">
+                
+                <small id="phoneError"
+                       style="display: none; color: #dc3545; font-size: 0.8rem; margin-top: 5px;">
+                </small>
+            </div>
+
+            <!-- Địa chỉ -->
+            <div class="mb-3">
+                <label class="form-label">Tỉnh/Thành phố</label>
+                <input
+                    type="text"
+                    id="publisherProvince"
+                    class="form-control"
+                    list="vietnamProvinces"
+                    placeholder="Nhập tên tỉnh/thành phố..."
+                    autocomplete="off"
+                >
+
+                <datalist id="vietnamProvinces">
+                    <option value="An Giang">
+                    <option value="Bắc Ninh">
+                    <option value="Cà Mau">
+                    <option value="Cao Bằng">
+                    <option value="Đắk Lắk">
+                    <option value="Điện Biên">
+                    <option value="Đồng Nai">
+                    <option value="Đồng Tháp">
+                    <option value="Gia Lai">
+                    <option value="Hà Nội">
+                    <option value="Hà Tĩnh">
+                    <option value="Hải Phòng">
+                    <option value="Hưng Yên">
+                    <option value="Khánh Hòa">
+                    <option value="Lai Châu">
+                    <option value="Lâm Đồng">
+                    <option value="Lạng Sơn">
+                    <option value="Lào Cai">
+                    <option value="Nghệ An">
+                    <option value="Ninh Bình">
+                    <option value="Phú Thọ">
+                    <option value="Quảng Ngãi">
+                    <option value="Quảng Ninh">
+                    <option value="Quảng Trị">
+                    <option value="Sơn La">
+                    <option value="Tây Ninh">
+                    <option value="Thái Nguyên">
+                    <option value="Thanh Hóa">
+                    <option value="Thành phố Đà Nẵng">
+                    <option value="Thành phố Cần Thơ">
+                    <option value="Thành phố Huế">
+                    <option value="Thành phố Hồ Chí Minh">
+                    <option value="Tuyên Quang">
+                    <option value="Vĩnh Long">
+                </datalist>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Địa chỉ cụ thể</label>
+                <textarea
+                    id="publisherAddressDetail"
+                    class="form-control"
+                    rows="2"
+                    maxlength="200"
+                    placeholder="Số nhà, tên đường, phường/xã..."
+                ></textarea>
+            </div>
+
+            <!-- Giá trị thực tế gửi về Flask -->
+            <input
+                type="hidden"
+                id="publisherAddress"
+                name="DiaChi"
+                value="{{ publisher.diachi or '' }}"
+            >
+
+        </div>
+
+        <!-- Footer -->
+        <div class="publisher-dialog__footer">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    onclick="document.getElementById('editPublisherDialog').close()">
+                Hủy
+            </button>
+
+            <button type="submit" class="btn btn-primary">
+                Cập nhật
+            </button>
+
+        </div>
+
+    </form>
+</dialog>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const publisherDialog = document.getElementById("editPublisherDialog");
+
+    const phoneInput = document.getElementById("publisherPhone");
+    const phoneError = document.getElementById("phoneError");
+
+    const provinceInput = document.getElementById("publisherProvince");
+    const detailInput = document.getElementById("publisherAddressDetail");
+    const addressInput = document.getElementById("publisherAddress");
+
+    const form = addressInput?.closest("form");
+
+    // Đóng modal khi nhấn ra ngoài
+    publisherDialog.addEventListener("click", function (event) {
+        if (event.target === publisherDialog) {
+            publisherDialog.close();
+        }
+    });
+
+    // Danh sách tỉnh/thành phố
+    const provinces = Array.from(
+        document.querySelectorAll("#vietnamProvinces option")
+    ).map(option => option.value);
+
+    // Tách địa chỉ đã lưu thành tỉnh và địa chỉ cụ thể
+    const currentAddress = addressInput.value.trim();
+
+    if (currentAddress) {
+        const matchedProvince = provinces.find(province =>
+            currentAddress.endsWith(", " + province)
+        );
+
+        if (matchedProvince) {
+            provinceInput.value = matchedProvince;
+
+            detailInput.value = currentAddress
+                .slice(0, -(matchedProvince.length + 2))
+                .trim();
+        } else {
+            detailInput.value = currentAddress;
+        }
+    }
+
+    // Kiểm tra số điện thoại
+    function validatePhone() {
+        const phone = phoneInput.value.trim();
+
+        if (phone === "") {
+            phoneError.style.display = "none";
+            phoneError.textContent = "";
+            phoneInput.setCustomValidity("");
+            return true;
+        }
+
+        if (!/^0[0-9]{9}$/.test(phone)) {
+            phoneError.textContent =
+                "Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.";
+
+            phoneError.style.display = "block";
+            phoneInput.setCustomValidity("Số điện thoại không hợp lệ.");
+
+            return false;
+        }
+
+        phoneError.style.display = "none";
+        phoneError.textContent = "";
+        phoneInput.setCustomValidity("");
+
+        return true;
+    }
+
+    // Chỉ cho phép nhập số điện thoại
+    phoneInput.addEventListener("input", function () {
+        this.value = this.value
+            .replace(/[^0-9]/g, "")
+            .slice(0, 10);
+
+        validatePhone();
+    });
+
+    // Kiểm tra và ghép dữ liệu trước khi gửi form
+    form.addEventListener("submit", function (event) {
+
+        // Kiểm tra số điện thoại
+        if (!validatePhone()) {
+            event.preventDefault();
+            phoneInput.reportValidity();
+            return;
+        }
+
+        const province = provinceInput.value.trim();
+        const detail = detailInput.value.trim();
+
+        // Kiểm tra tỉnh/thành phố có nằm trong danh sách
+        if (province && !provinces.includes(province)) {
+            event.preventDefault();
+
+            alert("Vui lòng chọn tỉnh/thành phố trong danh sách gợi ý.");
+
+            provinceInput.focus();
+            return;
+        }
+
+        // Kiểm tra tổng độ dài địa chỉ
+        const fullAddress = [detail, province]
+            .filter(Boolean)
+            .join(", ");
+
+        if (fullAddress.length > 200) {
+            event.preventDefault();
+
+            alert("Địa chỉ không được vượt quá 200 ký tự.");
+
+            detailInput.focus();
+            return;
+        }
+
+        // Gán địa chỉ hoàn chỉnh vào trường DiaChi
+        addressInput.value = fullAddress;
+    });
+
+});
+</script>
+
+{% endblock %}

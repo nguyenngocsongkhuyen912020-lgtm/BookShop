@@ -1,5 +1,7 @@
 
-"""Module quản lý phiếu nhập - Lê Thị A Na."""
+"""Module quan ly phieu nhap - Le Thi A Na."""
+
+from datetime import datetime
 
 from flask import Blueprint, render_template
 from database import query_all
@@ -11,6 +13,7 @@ imports_bp = Blueprint(
 )
 
 
+# 1. Danh sach phieu nhap
 @imports_bp.route("/")
 def list_page():
     sql = """
@@ -44,4 +47,37 @@ def list_page():
     return render_template(
         "imports/list.html",
         imports=imports
+    )
+
+
+# 2. Giao dien lap phieu nhap
+@imports_bp.route("/add")
+def add_page():
+    suppliers = query_all("""
+        SELECT MaNCC, TenNCC
+        FROM NhaCungCap
+        WHERE TrangThai = TRUE
+        ORDER BY TenNCC
+    """)
+
+    warehouses = query_all("""
+        SELECT MaKho, TenKho
+        FROM Kho
+        WHERE TrangThai = TRUE
+        ORDER BY TenKho
+    """)
+
+    books = query_all("""
+        SELECT MaSach, TenSach
+        FROM Sach
+        WHERE TrangThai = TRUE
+        ORDER BY TenSach
+    """)
+
+    return render_template(
+        "imports/form.html",
+        suppliers=suppliers,
+        warehouses=warehouses,
+        books=books,
+        ngaynhap=datetime.now().strftime("%Y-%m-%dT%H:%M")
     )

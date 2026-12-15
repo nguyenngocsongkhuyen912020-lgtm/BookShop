@@ -1,76 +1,10 @@
 
-{% extends "base.html" %}
-{% set active_menu = "imports" %}
-
-{% block title %}Phiếu nhập{% endblock %}
-
-{% block page_title %}
-Danh sách phiếu nhập
-{% endblock %}
-
-{% block page_subtitle %}
-Quản lý thông tin nhập sách vào kho
-{% endblock %}
-
 {% block page_actions %}
     <a class="btn btn--outline" href="/">
         ← Quay lại
     </a>
-{% endblock %}
 
-{% block back_button %}{% endblock %}
-
-{% block content %}
-
-<div class="table-wrap">
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Mã phiếu nhập</th>
-                <th>Ngày nhập</th>
-                <th>Nhà cung cấp</th>
-                <th>Kho nhận</th>
-                <th>Số mặt sách</th>
-                <th>Tổng số lượng</th>
-                <th class="col-num">Tổng tiền</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            {% for pn in imports %}
-            <tr>
-                <td>PN{{ pn.maphieunhap }}</td>
-
-                <td>
-                    {{ pn.ngaynhap.strftime(
-                        '%d/%m/%Y %H:%M'
-                    ) }}
-                </td>
-
-                <td>{{ pn.tenncc }}</td>
-
-                <td>{{ pn.tenkho }}</td>
-
-                <td>{{ pn.somatsach }}</td>
-
-                <td>{{ pn.tongsoluong }}</td>
-
-                <td class="col-num">
-                    {{ "{:,.2f}".format(pn.tongtien) }} đ
-                </td>
-            </tr>
-
-            {% else %}
-
-            <tr>
-                <td colspan="7" class="empty-state">
-                    Chưa có phiếu nhập nào.
-                </td>
-            </tr>
-
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-
+    <a class="btn btn--primary" href="/imports/add">
+        + Lập phiếu nhập
+    </a>
 {% endblock %}

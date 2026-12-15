@@ -61,7 +61,7 @@
           </option>
         {% endfor %}
       </select>
-      <small>Không thấy tác giả? <a href="/authors/add">+ Thêm tác giả mới</a></small>
+            <small>Không thấy tác giả? <a href="/authors/add" target="_blank" rel="noopener" class="quick-add" data-select="matacgia">+ Thêm tác giả mới</a></small>
     </div>
 
     <div class="field">
@@ -75,7 +75,7 @@
           </option>
         {% endfor %}
       </select>
-      <small>Không thấy thể loại? <a href="/categories/add">+ Thêm thể loại mới</a></small>
+            <small>Không thấy thể loại? <a href="/categories/add" target="_blank" rel="noopener" class="quick-add" data-select="matheloai">+ Thêm thể loại mới</a></small>
     </div>
 
     <div class="field">
@@ -89,7 +89,7 @@
           </option>
         {% endfor %}
       </select>
-      <small>Không thấy nhà xuất bản? <a href="/publishers/add">+ Thêm nhà xuất bản mới</a></small>
+            <small>Không thấy nhà xuất bản? <a href="/publishers/add" target="_blank" rel="noopener" class="quick-add" data-select="manxb">+ Thêm nhà xuất bản mới</a></small>
     </div>
 
     <div class="field">
@@ -113,4 +113,63 @@
       <a class="btn" href="/books/">Hủy</a>
     </div>
   </form>
+    <script>
+    (function () {
+      var form = document.querySelector(".book-form");
+      var KEY = "bookFormDraft:" + location.pathname;
+      var FIELDS = ["tensach", "matacgia", "matheloai", "manxb", "giaban", "trangthai"];
+      var cho = false;
+
+      function luu(quick) {
+        var data = { fields: {}, quick: quick };
+        FIELDS.forEach(function (n) {
+          var el = form.elements[n];
+          if (el) data.fields[n] = el.value;
+        });
+        try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+      }
+
+      function khoiPhuc() {
+        var raw = null;
+        try { raw = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        FIELDS.forEach(function (n) {
+          var el = form.elements[n];
+          if (el && data.fields[n] !== undefined) el.value = data.fields[n];
+        });
+        if (data.quick) {
+          var sel = form.elements[data.quick.field];
+          var moi = Array.prototype.filter.call(sel.options, function (o) {
+            return o.value && data.quick.before.indexOf(o.value) === -1;
+          });
+          if (moi.length) {
+            sel.value = moi.reduce(function (a, b) {
+              return Number(b.value) > Number(a.value) ? b : a;
+            }).value;
+          }
+        }
+      }
+
+      document.querySelectorAll("a.quick-add").forEach(function (a) {
+        a.addEventListener("click", function () {
+          var sel = form.elements[a.dataset.select];
+          var before = Array.prototype.map.call(sel.options, function (o) { return o.value; });
+          luu({ field: a.dataset.select, before: before });
+          cho = true;
+        });
+      });
+
+      function taiLai() {
+        if (cho && document.visibilityState === "visible") {
+          cho = false;
+          location.reload();
+        }
+      }
+      document.addEventListener("visibilitychange", taiLai);
+      window.addEventListener("focus", taiLai);
+
+      khoiPhuc();
+    })();
+  </script>
 {% endblock %}

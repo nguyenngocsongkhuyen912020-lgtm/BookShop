@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+{% set active_menu = "imports" %}
+
+{% block title %}Chi tiết phiếu nhập{% endblock %}
+
+{% block page_title %}
+Chi tiết phiếu nhập PN{{ "%03d"|format(phieu.maphieunhap) }}
+{% endblock %}
+
+{% block page_subtitle %}
+Thông tin sách đã nhập vào kho
+{% endblock %}
+
+{% block page_actions %}
+<a class="btn btn--outline" href="/imports/">
+    ← Quay lại
+</a>
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+
+<h3>Thông tin phiếu nhập</h3>
+
+<div style="display:grid;
+            grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:20px; margin:24px 0;">
+
+    <div>
+        <strong>Mã phiếu nhập:</strong>
+        <p>PN{{ "%03d"|format(phieu.maphieunhap) }}</p>
+    </div>
+
+    <div>
+        <strong>Ngày nhập:</strong>
+        <p>{{ phieu.ngaynhap.strftime('%d/%m/%Y %H:%M') }}</p>
+    </div>
+
+    <div>
+        <strong>Nhà cung cấp:</strong>
+        <p>{{ phieu.tenncc }}</p>
+    </div>
+
+    <div>
+        <strong>Kho nhận:</strong>
+        <p>{{ phieu.tenkho }}</p>
+    </div>
+
+</div>
+
+<h3>Danh sách sách nhập</h3>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Mã sách</th>
+                <th>Tên sách</th>
+                <th>Số lượng</th>
+                <th>Đơn giá nhập</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for ct in chitiet %}
+            <tr>
+                <td>{{ ct.masach }}</td>
+                <td>{{ ct.tensach }}</td>
+                <td>{{ ct.soluong }}</td>
+
+                <td>
+                    {{ "{:,.2f}".format(ct.dongianhap).replace(",", "_").replace(".", ",").replace("_", ".") }} đ
+                </td>
+
+                <td>
+                    {{ "{:,.2f}".format(ct.thanhtien).replace(",", "_").replace(".", ",").replace("_", ".") }} đ
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="empty-state">
+                    Không có dữ liệu chi tiết.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="text-align:right; margin-top:24px;">
+    <p>
+        <strong>Tổng số lượng:</strong>
+        {{ tongsoluong }} cuốn
+    </p>
+
+    <h3>
+        Tổng tiền:
+        {{ "{:,.2f}".format(tongtien).replace(",", "_").replace(".", ",").replace("_", ".") }} đ
+    </h3>
+</div>
+
+{% endblock %}

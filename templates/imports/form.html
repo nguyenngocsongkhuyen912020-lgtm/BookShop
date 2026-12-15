@@ -18,6 +18,14 @@ Nhập sách vào kho
 
 {% block content %}
 
+{% if loi %}
+<div style="padding:14px; margin-bottom:16px;
+            background:#fee2e2; color:#b91c1c;
+            border-radius:8px;">
+    {{ loi }}
+</div>
+{% endif %}
+
 <form method="post">
 
     <h3>Thông tin phiếu nhập</h3>
@@ -139,7 +147,7 @@ Nhập sách vào kho
         </a>
 
         <button type="submit"
-                class="btn btn--primary" disabled>
+        class="btn btn--primary">
             Lưu phiếu nhập
         </button>
     </div>

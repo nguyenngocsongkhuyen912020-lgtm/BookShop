@@ -277,3 +277,42 @@ def add_page():
         ),
         **lay_danh_muc()
     )
+
+
+@imports_bp.route("/view/<int:maphieunhap>")
+def view_page(maphieunhap):
+    from flask import abort
+    from database import query_one
+
+    phieu = query_one("""
+        SELECT pn.MaPhieuNhap, pn.NgayNhap,
+               ncc.TenNCC, k.TenKho
+        FROM PhieuNhap pn
+        JOIN NhaCungCap ncc ON pn.MaNCC = ncc.MaNCC
+        JOIN Kho k ON pn.MaKho = k.MaKho
+        WHERE pn.MaPhieuNhap = %s
+    """, (maphieunhap,))
+
+    if phieu is None:
+        abort(404)
+
+    chitiet = query_all("""
+        SELECT ct.MaSach, s.TenSach,
+               ct.SoLuong, ct.DonGiaNhap,
+               ct.SoLuong * ct.DonGiaNhap AS ThanhTien
+        FROM CTPhieuNhap ct
+        JOIN Sach s ON ct.MaSach = s.MaSach
+        WHERE ct.MaPhieuNhap = %s
+        ORDER BY ct.MaSach
+    """, (maphieunhap,))
+
+    tongsoluong = sum(row["soluong"] for row in chitiet)
+    tongtien = sum(row["thanhtien"] for row in chitiet)
+
+    return render_template(
+        "imports/detail.html",
+        phieu=phieu,
+        chitiet=chitiet,
+        tongsoluong=tongsoluong,
+        tongtien=tongtien
+    )

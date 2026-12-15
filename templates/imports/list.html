@@ -37,6 +37,7 @@ Quản lý thông tin nhập sách vào kho
                 <th>Số mặt sách</th>
                 <th>Tổng số lượng</th>
                 <th class="col-num">Tổng tiền</th>
+                <th>Thao tác</th>
             </tr>
         </thead>
 
@@ -60,12 +61,19 @@ Quản lý thông tin nhập sách vào kho
                 <td class="col-num">
                     {{ "{:,.2f}".format(pn.tongtien).replace(",", "_").replace(".", ",").replace("_", ".") }} đ
                 </td>
+
+                <td>
+                    <a class="btn btn--sm btn--outline"
+                       href="{{ url_for('imports.view_page', maphieunhap=pn.maphieunhap) }}">
+                        Xem
+                    </a>
+                </td>
             </tr>
 
             {% else %}
 
             <tr>
-                <td colspan="7" class="empty-state">
+                <td colspan="8" class="empty-state">
                     Chưa có phiếu nhập nào.
                 </td>
             </tr>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% set active_menu = "inventory" %}
+
+{% block title %}Quản lý kho{% endblock %}
+{% block page_title %}Danh sách kho{% endblock %}
+{% block page_subtitle %}Quản lý thông tin các kho hàng trong hệ thống{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--outline" href="/">← Trang chủ</a>
+  <a class="btn btn--primary" href="{{ url_for('warehouses.add_page') }}">+ Thêm kho</a>
+{% endblock %}
+
+{% block back_button %}{% endblock %}
+
+{% block content %}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Mã kho</th>
+        <th>Tên kho</th>
+        <th>Địa chỉ</th>
+        <th class="col-num">Số đầu sách</th>
+        <th class="col-num">Tổng số lượng</th>
+        <th>Trạng thái</th>
+        <th>Thao tác</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for k in warehouses %}
+      <tr>
+        <td>{{ k.makho }}</td>
+        <td>{{ k.tenkho }}</td>
+        <td>{{ k.diachi }}</td>
+        <td class="col-num">{{ k.sodausach }}</td>
+        <td class="col-num">{{ k.tongsoluong }}</td>
+        <td>
+          {% if k.trangthai %}
+            <span class="badge badge--active">Hoạt động</span>
+          {% else %}
+            <span class="badge badge--inactive">Ngừng hoạt động</span>
+          {% endif %}
+        </td>
+        <td>
+          <div class="flex gap-8">
+            <a class="btn btn--sm btn--outline"
+               href="{{ url_for('warehouses.view_page', makho=k.makho) }}">Xem</a>
+            <a class="btn btn--sm btn--edit"
+               href="{{ url_for('warehouses.edit_page', makho=k.makho) }}">Sửa</a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="7" class="empty-state">Chưa có kho nào.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

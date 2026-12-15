@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set active_menu = "inventory" %}
+
+{% block title %}Chi tiết kho{% endblock %}
+{% block page_title %}Chi tiết kho hàng{% endblock %}
+{% block page_subtitle %}Thông tin kho và danh sách sách đang lưu trữ{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn--primary"
+     href="{{ url_for('warehouses.edit_page', makho=kho.makho) }}">Sửa thông tin</a>
+  <a class="btn btn--outline"
+     href="{{ url_for('warehouses.inventory', makho=kho.makho) }}">Xem tồn kho</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <p><strong>Mã kho:</strong> {{ kho.makho }}</p>
+  <p><strong>Tên kho:</strong> {{ kho.tenkho }}</p>
+  <p><strong>Địa chỉ:</strong> {{ kho.diachi }}</p>
+  <p>
+    <strong>Trạng thái:</strong>
+    {% if kho.trangthai %}
+      <span class="badge badge--active">Hoạt động</span>
+    {% else %}
+      <span class="badge badge--inactive">Ngừng hoạt động</span>
+    {% endif %}
+  </p>
+</div>
+
+<h2>Danh sách sách trong kho</h2>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Mã sách</th>
+        <th>Tên sách</th>
+        <th class="col-num">Số lượng tồn</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in books %}
+      <tr>
+        <td>{{ s.masach }}</td>
+        <td>{{ s.tensach }}</td>
+        <td class="col-num">{{ s.soluongton }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="3" class="empty-state">Kho chưa có sách.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% set active_menu = "inventory" %}
+
+{% block title %}{{ "Sửa kho" if che_do_sua else "Thêm kho" }}{% endblock %}
+{% block page_title %}{{ "Cập nhật thông tin kho" if che_do_sua else "Thêm kho mới" }}{% endblock %}
+{% block page_subtitle %}Nhập đầy đủ thông tin kho hàng{% endblock %}
+
+{% block content %}
+<style>
+  .warehouse-form { max-width: 520px; }
+  .warehouse-form .field { margin-bottom: 16px; }
+  .warehouse-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .warehouse-form input,
+  .warehouse-form select {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+  .warehouse-form .error-box {
+    background: #fde8e8;
+    color: #b42318;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .warehouse-form .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+</style>
+
+<form class="warehouse-form" method="post">
+  {% if loi %}
+    <div class="error-box">{{ loi }}</div>
+  {% endif %}
+
+  <div class="field">
+    <label for="tenkho">Tên kho</label>
+    <input type="text" id="tenkho" name="tenkho"
+           maxlength="200" required
+           value="{{ form.get('tenkho', '') }}"
+           placeholder="Nhập tên kho...">
+  </div>
+
+  <div class="field">
+    <label for="diachi">Địa chỉ</label>
+    <input type="text" id="diachi" name="diachi"
+           maxlength="200" required
+           value="{{ form.get('diachi', '') }}"
+           placeholder="Nhập địa chỉ kho...">
+  </div>
+
+  {% if che_do_sua %}
+  <div class="field">
+    <label for="trangthai">Trạng thái</label>
+    <select id="trangthai" name="trangthai">
+      <option value="1" {% if form.get('trangthai') != '0' %}selected{% endif %}>
+        Hoạt động
+      </option>
+      <option value="0" {% if form.get('trangthai') == '0' %}selected{% endif %}>
+        Ngừng hoạt động
+      </option>
+    </select>
+  </div>
+  {% endif %}
+
+  <div class="actions">
+    <button type="submit" class="btn btn--primary">
+      {{ "Lưu thay đổi" if che_do_sua else "Thêm kho" }}
+    </button>
+    <a class="btn btn--outline"
+       href="{{ url_for('warehouses.list_page') }}">Hủy</a>
+  </div>
+</form>
+{% endblock %}

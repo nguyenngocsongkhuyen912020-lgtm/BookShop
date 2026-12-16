@@ -48,6 +48,8 @@ def validate_supplier(data):
     if len(address) > 200:
         return "Địa chỉ tối đa 200 ký tự."
 
+    if name.isdigit():
+        return "Tên nhà cung cấp không được chỉ chứa chữ số."
     return None
 
 
@@ -63,7 +65,32 @@ def get_supplier(supplier_id):
         (supplier_id,)
     )
 
+def supplier_name_exists(name, exclude_id=None):
+    """Kiểm tra tên nhà cung cấp đã tồn tại hay chưa."""
 
+    if exclude_id is None:
+        result = query_one(
+            """
+            SELECT mancc
+            FROM nhacungcap
+            WHERE LOWER(TRIM(tenncc)) = LOWER(TRIM(%s))
+            LIMIT 1
+            """,
+            (name,)
+        )
+    else:
+        result = query_one(
+            """
+            SELECT mancc
+            FROM nhacungcap
+            WHERE LOWER(TRIM(tenncc)) = LOWER(TRIM(%s))
+              AND mancc <> %s
+            LIMIT 1
+            """,
+            (name, exclude_id)
+        )
+
+    return result is not None
 
 @suppliers_bp.route("/")
 def list_page():
@@ -124,7 +151,14 @@ def add_page():
                 supplier=data,
                 action="add"
             )
-
+        # Kiểm tra trùng tên nhà cung cấp
+        if supplier_name_exists(data.get("TenNCC", "").strip()):
+            flash("Tên nhà cung cấp đã tồn tại.", "danger")
+            return render_template(
+                "suppliers/form.html",
+                supplier=data,
+                action="add"
+            )
         values = (
             data.get("TenNCC", "").strip(),
             data.get("SoDienThoai", "").strip() or None,
@@ -188,7 +222,26 @@ def edit_page(supplier_id):
                 supplier=data,
                 action="edit"
             )
+        # Kiểm tra trùng tên, loại trừ chính nhà cung cấp đang cập nhật
+        if supplier_name_exists(
+            data.get("TenNCC", "").strip(),
+            exclude_id=supplier_id
+        ):
+            flash("Tên nhà cung cấp đã tồn tại.", "danger")
 
+            if from_detail:
+                return redirect(
+                    url_for(
+                        "suppliers.detail_page",
+                        supplier_id=supplier_id
+                    )
+                )
+
+            return render_template(
+                "suppliers/form.html",
+                supplier=data,
+                action="edit"
+            )
         values = (
             data.get("TenNCC", "").strip(),
             data.get("SoDienThoai", "").strip() or None,

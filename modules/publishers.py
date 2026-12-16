@@ -28,6 +28,9 @@ def validate_publisher(data, publisher_id=None):
     if not name:
         return "Tên nhà xuất bản không được để trống."
 
+    if name.isdigit():
+        return "Tên nhà xuất bản không được chỉ chứa chữ số."
+    
     if len(name) > 200:
         return "Tên nhà xuất bản tối đa 200 ký tự."
 
@@ -77,9 +80,6 @@ def get_publisher(publisher_id):
 @publishers_bp.route("/")
 def list_page():
     """Hiển thị và tìm kiếm nhà xuất bản."""
-
-    keyword = request.args.get("keyword", "").strip()
-    print("KEYWORD NHẬN ĐƯỢC:", repr(keyword))
 
     if keyword:
         publishers = query_all(
@@ -273,9 +273,6 @@ def detail_page(publisher_id):
         """,
         (publisher_id,)
     )
-
-    print("PUBLISHER:", publisher)
-    print("BOOKS:", books)
 
     publisher["sosach"] = len(books)
 

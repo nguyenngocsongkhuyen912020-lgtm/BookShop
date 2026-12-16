@@ -80,7 +80,7 @@ def get_publisher(publisher_id):
 @publishers_bp.route("/")
 def list_page():
     """Hiển thị và tìm kiếm nhà xuất bản."""
-
+    keyword = request.args.get("keyword", "").strip()
     if keyword:
         publishers = query_all(
             """

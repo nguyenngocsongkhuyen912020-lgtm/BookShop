@@ -1,304 +1,53 @@
-
-
-\# KIỂM THỬ MODULE QUẢN LÝ PHIẾU NHẬP
-
-
-
-\## 1. Thông tin chung
-
-
-
-\- Dự án: BookShop.
-
-\- Thành viên: Lê Thị A Na.
-
-\- Module: Quản lý phiếu nhập.
-
-\- User Story: US06.
-
-\- Nhánh Git: feature/imports-na.
-
-\- Ngày kiểm thử: 15/12/2026.
-
-
-
-\## 2. Môi trường kiểm thử
-
-
-
-\- Python 3.11.3.
-
-\- Flask 3.1.3.
-
-\- PostgreSQL 18.6.
-
-\- Cơ sở dữ liệu: BookShop.
-
-\- Công cụ: Git Bash, pgAdmin 4, Google Chrome.
-
-
-
-\## 3. Phạm vi chức năng
-
-
-
-\- Hiển thị danh sách phiếu nhập.
-
-\- Lập phiếu nhập nhiều dòng sách.
-
-\- Chọn nhà cung cấp, kho và ngày nhập.
-
-\- Tính thành tiền và tổng tiền.
-
-\- Kiểm tra dữ liệu đầu vào.
-
-\- Lưu PhieuNhap và CTPhieuNhap.
-
-\- Cập nhật tồn kho ChiTietKho.
-
-\- Xử lý Transaction và Rollback.
-
-\- Xem chi tiết phiếu nhập.
-
-
-
-\## 4. Các đường dẫn
-
-
-
-\- GET /imports/: Danh sách phiếu nhập.
-
-\- GET /imports/add: Form lập phiếu nhập.
-
-\- POST /imports/add: Xử lý lưu phiếu nhập.
-
-\- GET /imports/view/<maphieunhap>: Xem chi tiết.
-
-
-
-\## 5. Kiểm thử lập phiếu nhập hợp lệ
-
-
-
-Nhà cung cấp: Công ty Phát hành sách Fahasa.
-
-
-
-Kho nhận: Kho trung tâm.
-
-
-
-| Sách | Số lượng | Đơn giá | Thành tiền |
-
-|---|---:|---:|---:|
-
-| Dế Mèn phiêu lưu ký | 10 | 50000 | 500000 |
-
-| Đắc nhân tâm | 5 | 80000 | 400000 |
-
-
-
-Kết quả thực tế:
-
-
-
-\- Mã phiếu nhập: PN004.
-
-\- Số mặt sách: 2.
-
-\- Tổng số lượng: 15.
-
-\- Tổng tiền: 900000 đồng.
-
-\- Lưu thành công vào PhieuNhap và CTPhieuNhap.
-
-\- Kết quả: PASS.
-
-
-
-\## 6. Kiểm thử cập nhật tồn kho
-
-
-
-| Mã kho | Mã sách | Tồn trước | Tồn sau |
-
-|---|---|---|---|
-
-| 1 | 3 | NULL | 10 |
-
-| 1 | 6 | 50 | 55 |
-
-
-
-\- Sách mã 3: tạo mới bản ghi tồn kho.
-
-\- Sách mã 6: tăng tồn kho hiện có.
-
-\- Kết quả: PASS.
-
-
-
-\## 7. Kiểm thử dữ liệu không hợp lệ
-
-
-
-| Mã TC | Nội dung | Kết quả |
-
-|---|---|---|
-
-| TC01 | Thiếu nhà cung cấp | PASS |
-
-| TC02 | Thiếu kho | PASS |
-
-| TC03 | Chưa chọn sách | PASS |
-
-| TC04 | Số lượng bằng 0 | PASS |
-
-| TC05 | Số lượng âm | PASS |
-
-| TC06 | Số lượng thập phân | PASS |
-
-| TC07 | Đơn giá bằng 0 | PASS |
-
-| TC08 | Đơn giá âm | PASS |
-
-| TC09 | Ngày nhập sai | PASS |
-
-
-
-Tổng kết: 9/9 PASS.
-
-
-
-Các yêu cầu không hợp lệ không làm thay đổi
-
-số phiếu nhập, số chi tiết hoặc dữ liệu tồn kho.
-
-
-
-Kiểm thử bổ sung:
-
-
-
-\- Trùng sách trong một phiếu: PASS.
-
-\- Chặn số lượng bằng 0 trên giao diện: PASS.
-
-
-
-\## 8. Kiểm thử Transaction và Rollback
-
-
-
-Tạo yêu cầu lập phiếu gồm một sách hợp lệ
-
-và một sách không tồn tại.
-
-
-
-| Nội dung | Trước | Sau |
-
-|---|---:|---:|
-
-| Số phiếu nhập | 4 | 4 |
-
-| Số chi tiết phiếu nhập | 10 | 10 |
-
-| Tồn kho sách mã 3 tại kho 1 | 10 | 10 |
-
-
-
-Hệ thống trả về thông báo lỗi chính xác.
-
-
-
-Không lưu phiếu nhập dang dở.
-
-Không thay đổi tồn kho được kiểm tra.
-
-
-
-Kết quả: PASS.
-
-
-
-\## 9. Kiểm thử đường dẫn
-
-
-
-| Đường dẫn | Kết quả |
-
-|---|---|
-
-| /imports/ | 200 OK |
-
-| /imports/add | 200 OK |
-
-| /imports/view/4 | 200 OK |
-
-| /imports/view/2147483647 | 404 Not Found |
-
-
-
-Kết quả: PASS.
-
-
-
-\## 10. Các file bàn giao
-
-
-
-\- modules/imports.py
-
-\- templates/imports/list.html
-
-\- templates/imports/form.html
-
-\- templates/imports/detail.html
-
-\- tests/test\_imports.md
-
-
-
-\## 11. Hướng dẫn chạy
-
-
-
-\- Cấu hình kết nối PostgreSQL trong .env.
-
-\- Cài đặt thư viện từ requirements.txt.
-
-\- Chạy python app.py.
-
-\- Truy cập http://127.0.0.1:5000/imports/.
-
-
-
-\## 12. Kết luận
-
-
-
-Module Quản lý phiếu nhập đã đáp ứng các
-
-nghiệp vụ chính được phân công.
-
-
-
-Chức năng lưu phiếu nhập và cập nhật tồn kho
-
-được thực hiện trong cùng một transaction.
-
-
-
-Các trường hợp kiểm thử đã thực hiện đều đạt.
-
-
-
-Lưu ý: Form chưa giữ lại dữ liệu đã nhập khi
-
-xảy ra lỗi. Cần kiểm tra tích hợp với các module
-
-liên quan và đối chiếu Figma cuối cùng khi ghép.
-
-
-
+# UNIT TEST – QUẢN LÝ PHIẾU NHẬP (US06)
+
+- Thành viên: Lê Thị A Na
+- Ngày: 16/12/2026
+- Nhánh: `test/imports-na`
+- Đối tượng: `doc_form()` trong `modules/imports.py`
+- Môi trường: Python 3.11.3, unittest, Werkzeug MultiDict
+
+## Dữ liệu cơ sở
+
+`mancc="1", makho="1", ngaynhap="2026-12-16T14:24", masach="1", soluong="10", dongianhap="60000"`
+
+Mỗi ca sử dụng dữ liệu cơ sở và chỉ thay đổi trường được mô tả.
+
+## Bảng kiểm thử
+
+| Mã TC | Nội dung | Đầu vào | Đầu ra mong đợi | Đầu ra thực tế (qua assert) | Kết quả |
+|---|---|---|---|---|---|
+| UT01 | Phiếu nhập hợp lệ | Giữ nguyên dữ liệu cơ sở | (1, 1, datetime(2026, 12, 16, 14, 24), [{masach: 1, soluong: 10, dongianhap: Decimal('60000')}]) | (1, 1, datetime(2026, 12, 16, 14, 24), [{masach: 1, soluong: 10, dongianhap: Decimal('60000')}]) | PASS |
+| UT02 | Thiếu nhà cung cấp | mancc="" | ValueError: Vui lòng chọn nhà cung cấp. | ValueError: Vui lòng chọn nhà cung cấp. | PASS |
+| UT03 | Thiếu kho nhận | makho="" | ValueError: Vui lòng chọn kho nhận. | ValueError: Vui lòng chọn kho nhận. | PASS |
+| UT04 | Không có dòng sách | Bỏ 3 khóa masach, soluong, dongianhap | ValueError: Phiếu nhập phải có ít nhất một dòng sách. | ValueError: Phiếu nhập phải có ít nhất một dòng sách. | PASS |
+| UT05 | Chưa chọn sách | masach="" | ValueError: Dòng 1: Chưa chọn sách. | ValueError: Dòng 1: Chưa chọn sách. | PASS |
+| UT06 | Số lượng bằng 0 | soluong="0" | ValueError: Dòng 1: Số lượng phải là số nguyên dương. | ValueError: Dòng 1: Số lượng phải là số nguyên dương. | PASS |
+| UT07 | Số lượng âm | soluong="-5" | ValueError: Dòng 1: Số lượng phải là số nguyên dương. | ValueError: Dòng 1: Số lượng phải là số nguyên dương. | PASS |
+| UT08 | Số lượng thập phân | soluong="1.5" | ValueError: Dòng 1: Số lượng phải là số nguyên dương. | ValueError: Dòng 1: Số lượng phải là số nguyên dương. | PASS |
+| UT09 | Số lượng là chữ | soluong="abc" | ValueError: Dòng 1: Số lượng phải là số nguyên dương. | ValueError: Dòng 1: Số lượng phải là số nguyên dương. | PASS |
+| UT10 | Đơn giá bằng 0 | dongianhap="0" | ValueError: Dòng 1: Đơn giá nhập không hợp lệ. | ValueError: Dòng 1: Đơn giá nhập không hợp lệ. | PASS |
+| UT11 | Đơn giá âm | dongianhap="-50000" | ValueError: Dòng 1: Đơn giá nhập không hợp lệ. | ValueError: Dòng 1: Đơn giá nhập không hợp lệ. | PASS |
+| UT12 | Đơn giá là chữ | dongianhap="abc" | ValueError: Dòng 1: Đơn giá nhập không hợp lệ. | ValueError: Dòng 1: Đơn giá nhập không hợp lệ. | PASS |
+| UT13 | Ngày nhập sai định dạng | ngaynhap="abc" | ValueError: Ngày nhập không hợp lệ. | ValueError: Ngày nhập không hợp lệ. | PASS |
+| UT14 | Trùng sách | Thêm dòng: masach="1", soluong="5", dongianhap="40000" | ValueError: Không được chọn trùng sách trong một phiếu. | ValueError: Không được chọn trùng sách trong một phiếu. | PASS |
+| UT15 | Nhiều dòng sách hợp lệ | Thêm dòng: masach="4", soluong="5", dongianhap="40000" | (1, 1, datetime(2026, 12, 16, 14, 24), [{masach: 1, soluong: 10, dongianhap: Decimal('60000')}, {masach: 4, soluong: 5, dongianhap: Decimal('40000')}]) | (1, 1, datetime(2026, 12, 16, 14, 24), [{masach: 1, soluong: 10, dongianhap: Decimal('60000')}, {masach: 4, soluong: 5, dongianhap: Decimal('40000')}]) | PASS |
+| UT16 | Đơn giá quá hai chữ số thập phân | dongianhap="100.123" | ValueError: Dòng 1: Đơn giá nhập không hợp lệ. | ValueError: Dòng 1: Đơn giá nhập không hợp lệ. | PASS |
+| UT17 | Số trường chi tiết không đồng nhất | Thêm masach="4", dongianhap="40000"; không thêm soluong | ValueError: Dữ liệu chi tiết không hợp lệ. | ValueError: Dữ liệu chi tiết không hợp lệ. | PASS |
+
+## Chạy kiểm thử
+
+```bash
+python -m unittest discover -s tests -p "test_imports.py" -v
+```
+
+## Kết quả thực tế
+
+```text
+Ran 17 tests in 0.065s
+
+OK
+```
+
+17/17 PASS. Giá trị trả về và thông báo ValueError được xác nhận bằng assert, không được in riêng trong log. Các ca hợp lệ cũng kiểm tra kiểu Decimal.
+
+Phạm vi: kiểm thử đơn vị hàm doc_form(), không kết nối PostgreSQL; không thay thế kiểm thử tích hợp lưu phiếu, tồn kho và rollback. Không sửa mã nguồn nghiệp vụ.

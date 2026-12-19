@@ -60,7 +60,7 @@ Python 3.11 trở lên, PostgreSQL 18 (kèm pgAdmin), VS Code, Git.
 python app.py
 ```
 
-Mở trình duyệt vào http://127.0.0.1:5000. Trang đầu tiên là trang tổng quan, menu bên trái dẫn tới các module Sách, Tác giả, Thể loại, Nhà cung cấp, Nhà xuất bản, Kho, Phiếu nhập, Phiếu xuất.
+Mở trình duyệt vào http://127.0.0.1:5000. Trang đầu tiên là trang tổng quan, thanh menu phía trên dẫn tới các module Sách, Tác giả, Thể loại, Nhà cung cấp, Nhà xuất bản, Kho, Phiếu nhập, Phiếu xuất.
 
 ### Chạy unit test
 
